@@ -22,12 +22,12 @@
         type="transition"
         tag="div"
         name="fade"
-        class="sort-target h-full w-max flex select-none gap-1 px-1 pt-1 text-sm"
+        class="sort-target h-full w-max flex select-none gap-4 px-4 pt-1 text-sm"
       >
         <div
           v-for="(item, index) in tabsList"
           :key="item.fullPath"
-          class="tab-item rounded-md px-1 py-0.5"
+          class="tab-item px-3 py-1"
           :class="[item.fullPath === route.fullPath ? 'text-primary bg-primary/10 dark:bg-primary/20' : '']"
           :ref="(el) => setItemRef(el as HTMLElement, item.fullPath)"
           @click="handleJump(item.fullPath)"
@@ -281,8 +281,18 @@ watch(width, () => scrollIntoView())
 </script>
 <style scoped>
 .tab-item {
+  position: relative;
+  margin: 0 -16px;
+  overflow: hidden;
   cursor: pointer;
   flex-shrink: 0;
+  -webkit-mask-image:
+    url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M100 100C44.772 100 0 55.228 0 0v100h100z' fill='%23fff'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M0 100c55.228 0 100-44.772 100-100v100H0z' fill='%23fff'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect rx='12' width='100%25' height='100%25' fill='%23fff'/%3E%3C/svg%3E");
+  -webkit-mask-size: 12px 12px, 12px 12px, calc(100% - 24px) calc(100% + 12px);
+  -webkit-mask-position: right bottom, left bottom, center top;
+  -webkit-mask-repeat: no-repeat;
 }
 
 /* tab 动画 */
