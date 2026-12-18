@@ -1,6 +1,6 @@
 <template>
   <div class="relative overflow-hidden bg-primary-100 h-screen dark:bg-primary-900">
-    <NCard class="absolute-center z-1 max-w-400px w-[90%]" size="large" :bordered="false" round hoverable>
+    <AppCard class="absolute-center z-1 max-w-[400px] w-[90%]" size="lg">
       <div class="flex-center text-2xl text-primary">
         <ThemeControl />
       </div>
@@ -10,53 +10,28 @@
         <div class="text-3xl">{{ title }}</div>
       </div>
 
-      <NForm :model="formData" ref="formRef" :rules label-placement="left" label-width="auto" size="large" class="mt-6">
-        <NFormItem path="username">
-          <NInput
-            v-model:value="formData.username"
-            placeholder="请输入用户名"
-            clearable
-            :theme-overrides="{
-              borderRadius: '6px',
-            }"
-          />
-        </NFormItem>
-        <NFormItem path="password">
-          <NInput
-            v-model:value="formData.password"
-            placeholder="请输入密码"
-            clearable
-            show-password-on="mousedown"
-            type="password"
-            :theme-overrides="{
-              borderRadius: '6px',
-            }"
-          />
-        </NFormItem>
+      <AppForm :model="formData" ref="formRef" :rules class="mt-6" @submit.prevent="handleSubmit">
+        <AppFormField path="username">
+          <AppInput v-model="formData.username" placeholder="请输入用户名" clearable />
+        </AppFormField>
+        <AppFormField path="password">
+          <AppInput v-model="formData.password" placeholder="请输入密码" clearable type="password" />
+        </AppFormField>
 
-        <NFormItem path="captchaCode">
+        <AppFormField path="captchaCode">
           <div class="h-full w-full flex gap-4">
-            <NInput
-              class="flex-1"
-              v-model:value="formData.captchaCode"
-              placeholder="请输入验证码"
-              clearable
-              show-password-on="mousedown"
-              :theme-overrides="{
-                borderRadius: '6px',
-              }"
-            />
+            <AppInput class="flex-1" v-model="formData.captchaCode" placeholder="请输入验证码" clearable />
 
-            <NSpin :show="captchaLoading">
+            <AppLoadingOverlay :show="captchaLoading">
               <img class="h-10 w-[120px] cursor-pointer" :src="captchaImage" @click="getChapter" />
-            </NSpin>
+            </AppLoadingOverlay>
           </div>
-        </NFormItem>
-        <NFormItem>
-          <NButton type="primary" :loading attr-type="submit" round block @click="handleSubmit">登录</NButton>
-        </NFormItem>
-      </NForm>
-    </NCard>
+        </AppFormField>
+        <AppFormField>
+          <AppButton :loading attr-type="submit" block>登录</AppButton>
+        </AppFormField>
+      </AppForm>
+    </AppCard>
     <TopWave />
     <BottomWave />
     <FooterInfo />
@@ -64,11 +39,11 @@
 </template>
 
 <script setup lang="ts">
+import type { FormInst, FormRules } from '@/components/AppForm/types'
 import { to } from 'await-to-js'
 import { useAuthStore } from '@/stores'
 import { useLoading } from '@/hooks/loading'
 import { generateCaptchaApi } from '@/api/common/capcha'
-import type { FormInst, FormRules } from 'naive-ui'
 import BottomWave from './components/BottomWave.vue'
 import TopWave from './components/TopWave.vue'
 import ThemeControl from '@/layouts/components/common/ThemeControl.vue'

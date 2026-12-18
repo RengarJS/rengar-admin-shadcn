@@ -1,61 +1,53 @@
 <template>
-  <NModal
+  <AppDialog
     v-model:show="show"
-    preset="dialog"
     :title="parent ? '添加按钮' : '编辑按钮'"
     positive-text="确定"
     negative-text="取消"
     :loading
     @after-leave="handleClose"
-    @positive-click="handleSubmit"
+    :on-confirm="handleSubmit"
   >
-    <NForm
-      ref="formRef"
-      :model="formData"
-      :rules="rules"
-      class="my-8"
-      size="small"
-      label-placement="left"
-      label-width="auto"
-    >
-      <NFormItem v-if="parent" label="上级菜单">
-        <NInput :value="parent?.name" disabled />
-      </NFormItem>
+    <AppForm ref="formRef" :model="formData" :rules="rules" class="my-8">
+      <AppFormField v-if="parent" label="上级菜单">
+        <AppInput :model-value="parent?.name" disabled />
+      </AppFormField>
 
-      <NFormItem label="按钮名称" path="name">
-        <NInput v-model:value="formData.name" placeholder="按钮名称" />
-      </NFormItem>
+      <AppFormField label="按钮名称" path="name">
+        <AppInput v-model="formData.name" placeholder="按钮名称" />
+      </AppFormField>
 
-      <NFormItem label="排序" path="sort">
-        <NInputNumber v-model:value="formData.sort" :min="1" :precision="0" placeholder="排序" />
-      </NFormItem>
+      <AppFormField label="排序" path="sort">
+        <AppNumberInput v-model="formData.sort" :min="1" placeholder="排序" />
+      </AppFormField>
 
-      <NFormItem label="状态" path="status">
-        <NRadioGroup v-model:value="formData.status">
-          <NRadio :value="1">启用</NRadio>
-          <NRadio :value="0">禁用</NRadio>
-        </NRadioGroup>
-      </NFormItem>
+      <AppFormField label="状态" path="status">
+        <RadioGroup v-model="formData.status" class="flex flex-wrap items-center gap-4">
+          <AppRadio :value="1">启用</AppRadio>
+          <AppRadio :value="0">禁用</AppRadio>
+        </RadioGroup>
+      </AppFormField>
 
-      <NFormItem label="权限">
-        <NSelect
-          v-model:value="formData.permissionId"
+      <AppFormField label="权限">
+        <AppSelect
+          v-model="formData.permissionId"
           clearable
           :options="permissionOptions"
           label-field="path"
           value-field="id"
           filterable
-        ></NSelect>
-      </NFormItem>
-    </NForm>
-  </NModal>
+        ></AppSelect>
+      </AppFormField>
+    </AppForm>
+  </AppDialog>
 </template>
 
 <script setup lang="tsx">
+import type { FormInst, FormRules } from '@/components/AppForm/types'
+import { RadioGroup } from '@/components/ui/radio-group'
 import { menuAddApi, menuEditApi, menuDetailApi } from '@/api/setting/menu'
 import { permissionEnabledListApi } from '@/api/setting/permission'
 
-import { type FormRules, type FormInst } from 'naive-ui'
 import { to } from 'await-to-js'
 
 const show = defineModel<boolean>('show', {

@@ -6,7 +6,7 @@
 definePage({
   meta: {
     title: '外部链接',
-    href: 'https://www.naiveui.com/zh-CN/os-theme',
+    href: 'https://shadcn-vue.com/docs/theming',
     order: 2,
   },
 })

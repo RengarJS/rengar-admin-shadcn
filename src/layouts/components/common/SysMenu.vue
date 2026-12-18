@@ -1,86 +1,44 @@
 <template>
-  <NMenu
-    v-model:value="value"
-    :mode
-    :options="menus"
-    :collapsed
-    :collapsed-width="appStore.systemConfig.asideCollapseWidth"
-    :children-field="childrenField"
-    :indent="20"
-    responsive
-    @update:value="handleValueChange"
-  ></NMenu>
+  <nav
+    :class="
+      mode === 'horizontal' ? 'flex items-center gap-1 overflow-x-auto hidden-scrollbar' : 'flex flex-col gap-1 p-2'
+    "
+  >
+    <MenuBranch
+      v-for="item in data"
+      :key="item.path"
+      :item="item"
+      :active="active"
+      :collapsed="collapsed"
+      :horizontal="mode === 'horizontal'"
+      :groups-only="childrenField === 'list'"
+      @select="select"
+    />
+  </nav>
 </template>
 
-<script setup lang="tsx">
-import { type MenuOption } from 'naive-ui'
-import { RouterLink } from 'vue-router'
+<script setup lang="ts">
 import type { MenuRoute } from '@/router/utils'
-import MenuIcon from '@/components/MenuIcon/index.vue'
-import { useAppStore } from '@/stores'
-
-const appStore = useAppStore()
-
-const emit = defineEmits<{
-  change: [val: string]
-}>()
-
-const {
-  childrenField = 'children',
-  mode = 'vertical',
-  data,
-  collapsed,
-} = defineProps<{
-  mode?: 'horizontal' | 'vertical'
-  data: MenuRoute[]
-  collapsed?: boolean
-  childrenField?: string
-}>()
-
-const value = defineModel<string>('active')
-
-const menus = computed(() => {
-  return generateMenus(data)
-})
-
-function renderLabel(route: MenuRoute) {
-  if (route.meta?.href) {
-    return (
-      <a href={route.meta.href} target="_blank">
-        {route.meta?.title}
-      </a>
-    )
+import MenuBranch from './MenuBranch.vue'
+const active = defineModel<string>('active')
+const props = withDefaults(
+  defineProps<{
+    data: MenuRoute[]
+    mode?: 'horizontal' | 'vertical'
+    collapsed?: boolean
+    childrenField?: string
+    inverted?: boolean
+  }>(),
+  { mode: 'vertical', childrenField: 'children' },
+)
+const emit = defineEmits<{ change: [value: string] }>()
+const router = useRouter()
+function select(item: MenuRoute) {
+  active.value = item.path
+  if (!(props.childrenField === 'list' && item.children?.length)) {
+    if (item.meta.href) window.open(item.meta.href, '_blank', 'noopener,noreferrer')
+    else router.push(item.path)
   }
-
-  return !route.children ? (
-    <RouterLink to={route.path}>{route.meta?.title}</RouterLink>
-  ) : (
-    <span>{route.meta?.title}</span>
-  )
-}
-
-function generateMenus(routes: MenuRoute[]): MenuOption[] {
-  return routes.map((route) => {
-    const menuOption: MenuOption = {
-      label: () => renderLabel(route),
-      key: route.path,
-      icon: () => {
-        return <MenuIcon options={route.meta}></MenuIcon>
-      },
-      meta: route.meta,
-    }
-
-    if (route.children && route.children.length > 0) {
-      menuOption.children = generateMenus(route.children)
-    }
-
-    return menuOption
-  })
-}
-
-function handleValueChange(val: string) {
-  emit('change', val)
+  emit('change', item.path)
 }
 </script>
-
-<style scoped></style>

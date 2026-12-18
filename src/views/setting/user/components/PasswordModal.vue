@@ -1,30 +1,29 @@
 <template>
-  <NModal
+  <AppDialog
     v-model:show="show"
-    preset="dialog"
     title="修改密码"
     positive-text="确定"
     negative-text="取消"
     :loading
     @after-enter="handleOpen"
     @after-leave="handleClose"
-    @positive-click="handleSubmit"
+    :on-confirm="handleSubmit"
   >
-    <NForm ref="formRef" :model="formValue" :rules class="my-8" size="small" label-placement="left" label-width="auto">
-      <NFormItem path="newPassword" label="新密码">
-        <NInput v-model:value="formValue.newPassword" type="password" placeholder="请输入新密码" />
-      </NFormItem>
-      <NFormItem path="confirmPassword" label="确认密码">
-        <NInput v-model:value="formValue.confirmPassword" type="password" placeholder="请再次输入新密码" />
-      </NFormItem>
-    </NForm>
-  </NModal>
+    <AppForm ref="formRef" :model="formValue" :rules class="my-8">
+      <AppFormField path="newPassword" label="新密码">
+        <AppInput v-model="formValue.newPassword" type="password" placeholder="请输入新密码" />
+      </AppFormField>
+      <AppFormField path="confirmPassword" label="确认密码">
+        <AppInput v-model="formValue.confirmPassword" type="password" placeholder="请再次输入新密码" />
+      </AppFormField>
+    </AppForm>
+  </AppDialog>
 </template>
 
 <script setup lang="tsx">
+import type { FormInst, FormRules } from '@/components/AppForm/types'
 import { userPasswordApi } from '@/api/setting/user'
 
-import { type FormRules, type FormInst } from 'naive-ui'
 import { to } from 'await-to-js'
 
 const show = defineModel<boolean>('show', {

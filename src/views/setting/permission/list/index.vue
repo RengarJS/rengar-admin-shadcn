@@ -1,11 +1,12 @@
 <template>
-  <NCard>
-    <NDataTable class="mt-4" :columns :data="tableData" :loading remote :pagination :scroll-x="620"></NDataTable>
-  </NCard>
+  <AppCard>
+    <AppDataTable class="mt-4" :columns :data="tableData" :loading :pagination :scroll-x="620"></AppDataTable>
+  </AppCard>
 </template>
 
 <script setup lang="tsx">
-import { NTag, type DataTableColumns } from 'naive-ui'
+import type { DataTableColumns } from '@/components/AppDataTable/types'
+import StatusBadge from '@/components/StatusBadge/index.vue'
 import { permissionPageListApi } from '@/api/setting/permission'
 import { to } from 'await-to-js'
 
@@ -38,7 +39,7 @@ const columns: DataTableColumns<Api.Setting.Permission> = [
     key: 'status',
     width: 120,
     render(row) {
-      return <NTag type={row.status === 1 ? 'success' : 'error'}>{row.status === 1 ? '启用' : '禁用'}</NTag>
+      return <StatusBadge active={row.status === 1}>{row.status === 1 ? '启用' : '禁用'}</StatusBadge>
     },
   },
   // {
@@ -48,17 +49,17 @@ const columns: DataTableColumns<Api.Setting.Permission> = [
   //   fixed: 'right',
   //   render(row) {
   //     return (
-  //       <NSpace>
-  //         <NButton type="primary" onClick={() => handleEdit(row)}>
+  //       <div class="flex flex-wrap items-center gap-2">
+  //         <AppButton  onClick={() => handleEdit(row)}>
   //           编辑
-  //         </NButton>
-  //         <NButton type="primary" onClick={() => handlePassword(row)}>
+  //         </AppButton>
+  //         <AppButton  onClick={() => handlePassword(row)}>
   //           修改密码
-  //         </NButton>
-  //         <NButton type="error" onClick={() => handleDelete(row)}>
+  //         </AppButton>
+  //         <AppButton variant="destructive"  onClick={() => handleDelete(row)}>
   //           删除
-  //         </NButton>
-  //       </NSpace>
+  //         </AppButton>
+  //       </div>
   //     )
   //   },
   // },

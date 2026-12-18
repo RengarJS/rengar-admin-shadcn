@@ -1,15 +1,22 @@
 <template>
-  <NDropdown trigger="hover" :options="options" @select="handleSelect">
-    <div class="flex cursor-pointer items-center gap-2 rounded-2xl px-2 py-1 hover:text-primary">
-      <div class="i-line-md:account text-xl"></div>
-      <span v-if="!appStore.isMobile" class="max-w-[120px] truncate text-base">{{ authStore.user?.username }}</span>
-    </div>
-  </NDropdown>
+  <DropdownMenu
+    ><DropdownMenuTrigger as-child>
+      <button type="button" class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 hover:text-primary">
+        <SvgIcon icon="line-md:account" class="text-xl" />
+        <span v-if="!appStore.isMobile" class="max-w-[120px] truncate text-base">{{ authStore.user?.username }}</span>
+      </button> </DropdownMenuTrigger
+    ><DropdownMenuContent align="end"
+      ><DropdownMenuItem v-for="item in options" :key="item.key" @select="handleSelect(item.key)">{{
+        item.label
+      }}</DropdownMenuItem></DropdownMenuContent
+    ></DropdownMenu
+  >
 
   <PasswordModal v-model:show="showModal" />
 </template>
 
 <script setup lang="ts">
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useAuthStore, useAppStore } from '@/stores'
 import { to } from 'await-to-js'
 import { useRouterHook } from '@/hooks/router'

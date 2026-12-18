@@ -1,313 +1,97 @@
 <template>
-  <NModal
-    v-model:show="show"
-    preset="card"
-    embedded
-    title="搜索"
-    :bordered="false"
-    style="width: 100%; max-width: 600px; position: fixed; top: 20px; left: 0; right: 0; margin: 0 auto"
-  >
-    <div ref="modalRef">
-      <NInput
-        clearable
-        size="large"
-        v-model:value="searchContent"
-        placeholder="搜索菜单页面"
-        @keypress.enter="handleEnter"
-        @keydown="handleKeyDown"
-        @blur="isComposing = false"
-      ></NInput>
-
-      <div v-if="!searchContent && searchHistoryMenus.length" class="mt-6">
-        <div class="flex items-center justify-between">
-          <div>历史记录</div>
-          <div class="text-gray-400">
-            <NButton text size="small" type="primary" @click="menuStore.clearSearchHistoryMenus"> 清空 </NButton>
-          </div>
-        </div>
-        <NCard
-          v-for="(route, index) in searchHistoryMenus"
-          :ref="(el) => setCardRef(el as CardInst, index)"
-          size="small"
-          hoverable
-          :key="route.path"
-          class="mt-3 cursor-pointer"
-          :content-class="computedContentClass(index)"
-          @click="handleClick(route)"
-        >
-          <div class="flex items-center gap-3 text-base">
-            <MenuIcon :options="route.meta"></MenuIcon>
-
-            <div>{{ route.meta?.title }}</div>
-          </div>
-
-          <div @click.stop="menuStore.removeSearchHistoryMenu(route)" class="i-ant-design:close-outlined"></div>
-        </NCard>
+  <AppDialog v-model:show="show" title="搜索" content-class="sm:max-w-xl">
+    <div @keydown="handleKeyDown">
+      <AppInput v-model="searchContent" clearable size="lg" placeholder="搜索菜单页面" />
+      <div
+        v-if="!searchContent && searchHistoryMenus.length"
+        class="mt-4 flex items-center justify-between text-sm text-muted-foreground"
+      >
+        <span>历史记录</span
+        ><AppButton variant="ghost" size="sm" @click="menuStore.clearSearchHistoryMenus">清空</AppButton>
       </div>
-      <NEmpty v-if="!searchHistoryMenus.length && !searchRoutes.length" description="暂无数据" class="mt-6"></NEmpty>
-      <div v-if="searchRoutes.length" class="mt-6">
-        <NCard
-          v-for="(route, index) in searchRoutes"
-          :ref="(el) => setCardRef(el as CardInst, index)"
-          size="small"
-          hoverable
+      <div class="mt-3 max-h-[50dvh] space-y-1 overflow-y-auto">
+        <div
+          v-for="(route, index) in results"
           :key="route.path"
-          :class="[index > 0 ? 'mt-3' : '']"
-          class="cursor-pointer"
-          :content-class="computedContentClass(index)"
-          @click="handleClick(route)"
+          class="flex items-center gap-3 rounded-md border p-2.5 hover:bg-accent"
+          :class="{ 'bg-accent': activeIndex === index }"
         >
-          <div class="flex items-center gap-3 text-base">
-            <MenuIcon :options="route.meta"></MenuIcon>
-
-            <div>{{ route.meta?.title }}</div>
-          </div>
-
-          <div class="i-ant-design:enter-outlined"></div>
-        </NCard>
+          <button
+            type="button"
+            class="flex min-w-0 flex-1 items-center gap-3 outline-none text-left"
+            @click="handleClick(route)"
+          >
+            <MenuIcon :options="route.meta" class="size-4" /><span class="truncate">{{ route.meta.title }}</span>
+          </button>
+          <Button
+            v-if="!searchContent"
+            variant="ghost"
+            size="icon-sm"
+            type="button"
+            aria-label="删除历史记录"
+            @click="remove(route)"
+            ><X
+          /></Button>
+          <CornerDownLeft v-else class="size-4 text-muted-foreground" />
+        </div>
+        <p v-if="!results.length" class="p-5 text-center text-muted-foreground">暂无数据</p>
       </div>
     </div>
-
     <template #footer>
-      <div class="flex items-center gap-2 text-gray">
-        <div class="border-gary border rounded p-1">
-          <div class="i-ant-design:enter-outlined"></div>
-        </div>
-        <div class="mr-4">选择</div>
-        <div class="border-gary border rounded p-1">
-          <div class="i-ant-design:arrow-up-outlined"></div>
-        </div>
-
-        <div class="border-gary border rounded p-1">
-          <div class="i-ant-design:arrow-down-outlined"></div>
-        </div>
-
-        <div class="mr-4">切换</div>
-
-        <div class="border-gary border rounded p-1">Del</div>
-        <div>删除</div>
-        <div class="border-gary ml-4 border rounded p-1">Esc</div>
-        <div>关闭</div>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <kbd class="rounded border px-1.5 py-1">Enter</kbd>选择 <kbd class="rounded border px-1.5 py-1">↑ ↓</kbd>切换
+        <kbd class="rounded border px-1.5 py-1">Del</kbd>删除 <kbd class="rounded border px-1.5 py-1">Esc</kbd>关闭
       </div>
     </template>
-  </NModal>
+  </AppDialog>
 </template>
-
 <script setup lang="ts">
 import { useMenuStore } from '@/stores'
 import { getMenuLeaves } from '@/stores/modules/menu'
 import type { MenuRoute } from '@/router/utils'
-import { useMagicKeys, whenever } from '@vueuse/core'
-import type { NCard } from 'naive-ui'
-
-type CardInst = InstanceType<typeof NCard>
-
-const show = defineModel<boolean>('show', {
-  required: true,
-})
-
+import { Button } from '@/components/ui/button'
+import { X, CornerDownLeft } from '@lucide/vue'
+const show = defineModel<boolean>('show', { required: true })
 const menuStore = useMenuStore()
-
 const { menuRoutes, searchHistoryMenus } = storeToRefs(menuStore)
-
-const searchContent = ref('')
-const activeIndex = ref(-1) // 修改默认值为-1，表示无选中项
-const cardRefs = ref<CardInst[]>([])
-
-let isComposing = false
-function handleKeyDown(e: KeyboardEvent) {
-  isComposing = e.isComposing
-}
-
-const {
-  ArrowUp,
-  ArrowDown,
-  Enter,
-  Delete: DeleteKey,
-} = useMagicKeys({
-  passive: false,
-  onEventFired(e) {
-    if (['ArrowUp', 'ArrowDown', 'Enter', 'Delete'].includes(e.key) && e.type === 'keydown') {
-      e.preventDefault()
-    }
-  },
-})
-
-// 监听上下箭头键
-whenever(ArrowUp!, () => {
-  if (isComposing) {
-    return
-  }
-  if (searchContent.value && searchRoutes.value.length > 0) {
-    // 搜索模式
-    activeIndex.value = (activeIndex.value - 1 + searchRoutes.value.length) % searchRoutes.value.length
-  } else if (!searchContent.value && searchHistoryMenus.value.length > 0) {
-    // 历史记录模式
-    activeIndex.value = (activeIndex.value - 1 + searchHistoryMenus.value.length) % searchHistoryMenus.value.length
-  }
-})
-
-whenever(ArrowDown!, () => {
-  if (isComposing) {
-    return
-  }
-  if (searchContent.value && searchRoutes.value.length > 0) {
-    // 搜索模式
-    activeIndex.value = (activeIndex.value + 1) % searchRoutes.value.length
-  } else if (!searchContent.value && searchHistoryMenus.value.length > 0) {
-    // 历史记录模式
-    activeIndex.value = (activeIndex.value + 1) % searchHistoryMenus.value.length
-  }
-})
-
-// 监听 Enter 键
-whenever(Enter!, () => {
-  if (isComposing) {
-    return
-  }
-  if (searchContent.value && searchRoutes.value.length > 0) {
-    // 搜索模式
-    if (activeIndex.value >= 0 && searchRoutes.value[activeIndex.value]) {
-      handleClick(searchRoutes.value[activeIndex.value]!)
-    } else if (searchRoutes.value.length > 0) {
-      // 如果没有选择任何项，选择第一项
-      handleClick(searchRoutes.value[0]!)
-    }
-  } else if (!searchContent.value && searchHistoryMenus.value.length > 0) {
-    // 历史记录模式
-    if (activeIndex.value >= 0 && searchHistoryMenus.value[activeIndex.value]) {
-      handleClick(searchHistoryMenus.value[activeIndex.value]!)
-    } else if (searchHistoryMenus.value.length > 0) {
-      // 如果没有选择任何项，选择第一项
-      handleClick(searchHistoryMenus.value[0]!)
-    }
-  }
-})
-
-// 监听 Delete 键，只在历史记录模式下有效
-whenever(DeleteKey!, () => {
-  if (isComposing) {
-    return
-  }
-  if (!searchContent.value && searchHistoryMenus.value.length > 0 && activeIndex.value >= 0) {
-    // 删除当前选中的历史记录项
-    const currentRoute = searchHistoryMenus.value[activeIndex.value]
-    handleRemove(currentRoute!)
-  }
-})
-
-function handleRemove(route: MenuRoute) {
-  // 记录当前选中项的索引
-  const currentIndex = activeIndex.value
-  menuStore.removeSearchHistoryMenu(route)
-
-  // 如果删除的是当前选中的项，需要重新设置选中状态
-  nextTick(() => {
-    if (searchHistoryMenus.value.length === 0) {
-      // 如果历史记录为空，将选中索引设为-1
-      activeIndex.value = -1
-    } else if (currentIndex < searchHistoryMenus.value.length) {
-      // 如果删除后还有历史记录且当前索引仍在范围内，保持当前索引
-      activeIndex.value = currentIndex
-    } else {
-      // 如果当前索引超出范围，则选中最后一项
-      activeIndex.value = Math.max(0, searchHistoryMenus.value.length - 1)
-    }
-  })
-}
-
 const router = useRouter()
-
-function setCardRef(el: CardInst | null, index: number) {
-  if (!cardRefs.value[index]) {
-    cardRefs.value[index] = el as never
-  }
-}
-
-function handleEnter() {
-  if (searchContent.value && searchRoutes.value.length > 0) {
-    // 搜索模式
-    if (activeIndex.value >= 0 && searchRoutes.value[activeIndex.value]) {
-      handleClick(searchRoutes.value[activeIndex.value]!)
-    } else if (searchRoutes.value.length > 0) {
-      // 如果没有选择任何项，选择第一项
-      handleClick(searchRoutes.value[0]!)
-    }
-  } else if (!searchContent.value && searchHistoryMenus.value.length > 0) {
-    // 历史记录模式
-    if (activeIndex.value >= 0 && searchHistoryMenus.value[activeIndex.value]) {
-      handleClick(searchHistoryMenus.value[activeIndex.value]!)
-    } else if (searchHistoryMenus.value.length > 0) {
-      // 如果没有选择任何项，选择第一项
-      handleClick(searchHistoryMenus.value[0]!)
-    }
-  }
-}
-
+const searchContent = ref('')
+const activeIndex = ref(-1)
+const results = computed(() => {
+  const query = searchContent.value.trim().toLowerCase()
+  return query
+    ? getMenuLeaves(menuRoutes.value).filter((item) => item.meta.title.toLowerCase().includes(query))
+    : searchHistoryMenus.value
+})
 function handleClick(route: MenuRoute) {
   if (route.meta.href) window.open(route.meta.href, '_blank', 'noopener,noreferrer')
   else router.push(route.path)
   show.value = false
   menuStore.addSearchHistoryMenu(route)
 }
-
-function flattenAndSearchRoutes(routes: MenuRoute[], keyword: string) {
-  const lowerKeyword = keyword.trim().toLowerCase()
-  if (!lowerKeyword) return []
-  return getMenuLeaves(routes).filter((item) => item.meta.title.toLowerCase().includes(lowerKeyword))
+function remove(route: MenuRoute) {
+  menuStore.removeSearchHistoryMenu(route)
+  activeIndex.value = Math.min(activeIndex.value, results.value.length - 1)
 }
-
-const searchRoutes = computed(() => {
-  const result = flattenAndSearchRoutes(menuRoutes.value, searchContent.value)
-  if (result.length > 0) {
-    activeIndex.value = 0
-  } else {
-    activeIndex.value = -1
+function handleKeyDown(event: KeyboardEvent) {
+  if (event.isComposing || !results.value.length) return
+  const length = results.value.length
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    const offset = event.key === 'ArrowDown' ? 1 : -1
+    activeIndex.value = (activeIndex.value + offset + length) % length
+  } else if (event.key === 'Enter') {
+    event.preventDefault()
+    const selected = results.value[Math.max(0, activeIndex.value)]
+    if (selected) handleClick(selected)
+  } else if (event.key === 'Delete' && !searchContent.value && activeIndex.value >= 0) {
+    event.preventDefault()
+    const selected = results.value[activeIndex.value]
+    if (selected) remove(selected)
   }
-  return result
-})
-
-function computedContentClass(index: number) {
-  const classes = [
-    'flex items-center justify-between',
-    index === activeIndex.value ? 'bg-primary/20 dark:bg-primary/30 p-3 rounded' : '',
-  ]
-  return classes.filter(Boolean).join(' ')
 }
-
-watch(show, (value) => {
-  if (!value) {
-    nextTick(() => {
-      // 关闭弹框时重置所有状态
-      activeIndex.value = -1
-      searchContent.value = ''
-    })
-  } else {
-    nextTick(() => {
-      // 打开弹框时，根据是否有搜索内容设置高亮项
-      if (searchContent.value && searchRoutes.value.length > 0) {
-        activeIndex.value = 0
-      } else if (!searchContent.value && searchHistoryMenus.value.length > 0) {
-        activeIndex.value = 0 // 默认高亮历史记录的第一项
-      } else {
-        activeIndex.value = -1
-      }
-    })
-  }
+watch([searchContent, show], () => {
+  if (!show.value) searchContent.value = ''
+  activeIndex.value = show.value && results.value.length ? 0 : -1
 })
-
-// 监听searchContent变化，当清空搜索内容时，自动高亮历史记录第一项
-watch(
-  searchContent,
-  (newVal) => {
-    if (!newVal && searchHistoryMenus.value.length > 0) {
-      activeIndex.value = 0
-    } else if (newVal && searchRoutes.value.length > 0) {
-      activeIndex.value = 0
-    }
-  },
-  { immediate: true },
-)
 </script>
-
-<style scoped></style>

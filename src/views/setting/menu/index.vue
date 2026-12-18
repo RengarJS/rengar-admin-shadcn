@@ -1,110 +1,95 @@
 <template>
   <div>
-    <NGrid cols="1 800:2 1200:3" :x-gap="16" :y-gap="16">
-      <NGridItem>
-        <NSpin :show="menuLoading">
-          <NCard title="菜单管理" size="small">
+    <div class="grid grid-cols-1 gap-4 min-[800px]:grid-cols-2 min-[1400px]:grid-cols-3">
+      <div>
+        <AppLoadingOverlay :show="menuLoading">
+          <AppCard title="菜单管理" size="sm">
             <template #header-extra>
-              <NButton v-role="'btn0001'" type="primary" size="small" @click="handleAddMenu(1)">添加顶级菜单</NButton>
+              <AppButton v-role="'btn0001'" size="sm" @click="handleAddMenu(1)">添加顶级菜单</AppButton>
             </template>
 
             <div class="my-4">
-              <NInput v-model:value="pattern" placeholder="搜索菜单" />
+              <AppInput v-model="pattern" placeholder="搜索菜单" />
             </div>
 
-            <NTree
+            <AppTree
               v-model:selected-keys="selectedKeys"
               :data="menuTree"
               :pattern
-              block-line
-              label-field="name"
-              key-field="id"
               :render-suffix="renderSuffix"
-              :show-irrelevant-nodes="true"
-              @update:selected-keys="handleSelect"
+              @select="handleSelect"
             >
-            </NTree>
-          </NCard>
-        </NSpin>
-      </NGridItem>
+            </AppTree>
+          </AppCard>
+        </AppLoadingOverlay>
+      </div>
 
-      <NGridItem>
-        <NCard size="small" :title="currentMenu?.name">
-          <NAlert v-if="!currentMenu" title="温馨提示" type="info">点击菜单开始</NAlert>
+      <div>
+        <AppCard size="sm" :title="currentMenu?.name">
+          <AppNotice v-if="!currentMenu" title="温馨提示">点击菜单开始</AppNotice>
           <template v-if="currentMenu" #header-extra>
-            <NSpace>
-              <NButton v-role="'btn0002'" type="primary" ghost size="small" @click="handleAddMenu(2)"
-                >添加子菜单</NButton
-              >
-              <NButton v-role="'btn0003'" type="error" ghost size="small" @click="handleRemoveMenu">删除</NButton>
-            </NSpace>
+            <div class="flex flex-wrap items-center gap-2">
+              <AppButton variant="outline" v-role="'btn0002'" size="sm" @click="handleAddMenu(2)">添加子菜单</AppButton>
+              <AppButton variant="outline" v-role="'btn0003'" size="sm" @click="handleRemoveMenu">删除</AppButton>
+            </div>
           </template>
 
-          <NForm
-            v-if="currentMenu"
-            ref="formRef"
-            :model="formData"
-            :rules
-            class="my-4"
-            size="small"
-            label-placement="left"
-            label-width="auto"
-          >
-            <NFormItem label="菜单名称" path="name">
-              <NInput v-model:value="formData.name" placeholder="菜单名称" />
-            </NFormItem>
-            <NFormItem label="菜单code" path="code">
+          <AppForm v-if="currentMenu" ref="formRef" :model="formData" :rules class="my-4">
+            <AppFormField label="菜单名称" path="name">
+              <AppInput v-model="formData.name" placeholder="菜单名称" />
+            </AppFormField>
+            <AppFormField label="菜单code" path="code">
               <div class="w-full flex items-center gap-4">
-                <NInput v-model:value="formData.code" disabled placeholder="菜单code" class="flex-1" />
-                <div
-                  class="i-tabler:copy cursor-pointer text-base text-primary"
+                <AppInput v-model="formData.code" disabled placeholder="菜单code" class="flex-1" />
+                <SvgIcon
+                  icon="tabler:copy"
+                  class="cursor-pointer text-base text-primary"
                   @click="handleCopy(formData.code)"
-                ></div>
+                />
               </div>
-            </NFormItem>
+            </AppFormField>
 
-            <NFormItem label="排序" path="sort">
-              <NInputNumber v-model:value="formData.sort" :min="1" :precision="0" placeholder="序号" />
-            </NFormItem>
+            <AppFormField label="排序" path="sort">
+              <AppNumberInput v-model="formData.sort" :min="1" placeholder="序号" />
+            </AppFormField>
 
-            <NFormItem label="状态" path="status">
-              <NRadioGroup v-model:value="formData.status">
-                <NRadio :value="1">启用</NRadio>
-                <NRadio :value="0">禁用</NRadio>
-              </NRadioGroup>
-            </NFormItem>
+            <AppFormField label="状态" path="status">
+              <RadioGroup v-model="formData.status" class="flex flex-wrap items-center gap-4">
+                <AppRadio :value="1">启用</AppRadio>
+                <AppRadio :value="0">禁用</AppRadio>
+              </RadioGroup>
+            </AppFormField>
 
-            <NFormItem>
+            <AppFormField>
               <div class="w-full flex-center">
-                <NButton
+                <AppButton
                   v-role="'btn0004'"
                   :loading="menuEditLoading"
-                  type="primary"
-                  attr-type="submit"
-                  size="small"
+                  attr-type="button"
+                  size="sm"
                   @click="handleSubmit"
                   >保存
-                </NButton>
+                </AppButton>
               </div>
-            </NFormItem>
-          </NForm>
-        </NCard>
-      </NGridItem>
+            </AppFormField>
+          </AppForm>
+        </AppCard>
+      </div>
 
-      <NGridItem>
-        <NCard size="small" title="按钮管理">
-          <NAlert v-if="!currentMenu" title="温馨提示" type="info">点击菜单开始</NAlert>
+      <div>
+        <AppCard size="sm" title="按钮管理">
+          <AppNotice v-if="!currentMenu" title="温馨提示">点击菜单开始</AppNotice>
           <template v-if="currentMenu" #header-extra>
-            <NSpace>
-              <NButton v-role="'btn0006'" type="primary" ghost size="small" @click="handleButtonAdd">添加按钮</NButton>
-            </NSpace>
+            <div class="flex flex-wrap items-center gap-2">
+              <AppButton variant="outline" v-role="'btn0006'" size="sm" @click="handleButtonAdd">添加按钮</AppButton>
+            </div>
           </template>
 
-          <NDataTable v-if="currentMenu" size="small" class="mt-4" :columns :data="buttonList" :loading="buttonLoading">
-          </NDataTable>
-        </NCard>
-      </NGridItem>
-    </NGrid>
+          <AppDataTable v-if="currentMenu" class="mt-4" :columns :data="buttonList" :loading="buttonLoading">
+          </AppDataTable>
+        </AppCard>
+      </div>
+    </div>
 
     <MenuAddModal v-model:show="showMemuModal" :type="addType" :parent="currentMenu" @success="getMenuTree" />
     <ButtonAddModal
@@ -117,8 +102,14 @@
 </template>
 
 <script setup lang="tsx">
+import type { FormInst, FormRules } from '@/components/AppForm/types'
+import type { DataTableColumns } from '@/components/AppDataTable/types'
+import type { TreeOption } from '@/components/AppTree/types'
+import { RadioGroup } from '@/components/ui/radio-group'
+import AppButton from '@/components/AppButton/index.vue'
+import StatusBadge from '@/components/StatusBadge/index.vue'
 import { menuTreeApi, menuEditApi, menuDeleteApi, buttonListApi } from '@/api/setting/menu'
-import { type TreeOption, type FormRules, type FormInst, type DataTableColumns } from 'naive-ui'
+import SvgIcon from '@/components/SvgIcon/index.vue'
 import { withModifiers } from 'vue'
 import { useClipboard } from '@vueuse/core'
 import { to } from 'await-to-js'
@@ -152,17 +143,16 @@ getMenuTree()
 
 function renderSuffix(info: { option: TreeOption; checked: boolean; selected: boolean }) {
   return (
-    <n-space align="center">
-      <n-text class="text-sm" type="primary">
-        {info.option.code}
-      </n-text>
-      <div
-        class="i-tabler:copy text-base text-primary"
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-sm text-primary">{info.option.code}</span>
+      <SvgIcon
+        icon="tabler:copy"
+        class="cursor-pointer text-base text-primary"
         onClick={withModifiers(() => {
           handleCopy(info.option.code as string)
         }, ['stop'])}
-      ></div>
-    </n-space>
+      />
+    </div>
   )
 }
 
@@ -248,17 +238,16 @@ const columns: DataTableColumns<Api.Setting.Menu> = [
     key: 'code',
     render(row) {
       return (
-        <n-space align="center">
-          <n-text class="text-sm" type="info">
-            {row.code}
-          </n-text>
-          <div
-            class="i-tabler:copy cursor-pointer text-base text-primary"
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm text-primary">{row.code}</span>
+          <SvgIcon
+            icon="tabler:copy"
+            class="cursor-pointer text-base text-primary"
             onClick={withModifiers(() => {
               handleCopy(row.code)
             }, ['stop'])}
-          ></div>
-        </n-space>
+          />
+        </div>
       )
     },
   },
@@ -270,7 +259,7 @@ const columns: DataTableColumns<Api.Setting.Menu> = [
     title: '状态',
     key: 'status',
     render(row) {
-      return <n-tag type={row.status === 1 ? 'success' : 'error'}>{row.status === 1 ? '启用' : '禁用'}</n-tag>
+      return <StatusBadge active={row.status === 1}>{row.status === 1 ? '启用' : '禁用'}</StatusBadge>
     },
   },
   {
@@ -279,14 +268,14 @@ const columns: DataTableColumns<Api.Setting.Menu> = [
     width: 120,
     render(row) {
       return (
-        <n-space>
-          <n-button v-role={'btn0007'} type="info" size="small" text onClick={() => handleButtonEdit(row)}>
+        <div class="flex flex-wrap items-center gap-2">
+          <AppButton variant="ghost" v-role={'btn0007'} size="sm" onClick={() => handleButtonEdit(row)}>
             编辑
-          </n-button>
-          <n-button v-role={'btn0008'} type="error" size="small" text onClick={() => handleButtonDelete(row)}>
+          </AppButton>
+          <AppButton variant="destructive" v-role={'btn0008'} size="sm" onClick={() => handleButtonDelete(row)}>
             删除
-          </n-button>
-        </n-space>
+          </AppButton>
+        </div>
       )
     },
   },

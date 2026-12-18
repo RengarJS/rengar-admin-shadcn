@@ -1,12 +1,12 @@
 <template>
-  <header class="h-full w-full flex items-center gap-4 px-4">
+  <header class="h-full w-full flex items-center gap-2 px-2 sm:gap-4 sm:px-4">
     <SysLogo v-if="showLogo" :show-title="!isMobile" />
     <MobieMenuControl v-if="!isPc" />
     <AsideControl v-if="showAsideControl" />
     <div class="min-w-0 flex-1">
       <slot></slot>
     </div>
-    <div class="flex items-center gap-3 text-xl">
+    <div class="flex items-center gap-2 text-xl sm:gap-3">
       <GithubControl />
       <SearchControl />
       <ThemeControl />

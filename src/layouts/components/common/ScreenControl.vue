@@ -1,5 +1,5 @@
 <template>
-  <NTooltip v-if="appStore.isPc" placement="bottom">
+  <AppTooltip v-if="appStore.isPc" placement="bottom">
     <template #trigger>
       <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="toggle">
         <IOouiExitFullscreen v-if="isFullscreen"></IOouiExitFullscreen>
@@ -7,7 +7,7 @@
       </div>
     </template>
     <span>{{ isFullscreen ? '退出全屏' : '全屏' }}</span>
-  </NTooltip>
+  </AppTooltip>
 </template>
 
 <script setup lang="ts">

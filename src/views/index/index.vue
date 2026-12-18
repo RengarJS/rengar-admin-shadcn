@@ -1,44 +1,40 @@
 <template>
   <div>
     <!-- 欢迎问候语 -->
-    <NCard class="mb-4 from-primary-100 to-primary-50 bg-gradient-to-r dark:from-primary-500 dark:to-primary-200">
+    <AppCard class="mb-4 bg-card">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center gap-3">
           <SvgIcon icon="mdi:hand-wave" class="text-4xl text-yellow-500" />
           <div>
             <h2 class="text-xl font-bold">欢迎回来，{{ username || '管理员' }}！</h2>
-            <p class="mt-2 text-sm text-gray-600">今天是 {{ currentDate }} {{ getWeekDay() }}，祝您工作愉快！</p>
+            <p class="mt-2 text-sm text-muted-foreground">
+              今天是 {{ currentDate }} {{ getWeekDay() }}，祝您工作愉快！
+            </p>
           </div>
         </div>
-        <NButton type="primary" size="small" @click="refreshData">
-          <template #icon>
-            <SvgIcon icon="mdi:refresh" />
-          </template>
+        <AppButton size="sm" @click="refreshData">
+          <SvgIcon icon="mdi:refresh" />
           刷新数据
-        </NButton>
+        </AppButton>
       </div>
-    </NCard>
+    </AppCard>
 
     <!-- 待办事项 -->
-    <NCard class="mb-4 from-blue-50 to-blue-100 bg-gradient-to-r dark:from-blue-800">
+    <AppCard class="mb-4">
       <div class="mb-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <SvgIcon icon="mdi:clipboard-check" class="text-3xl text-blue-500" />
           <h3 class="text-lg font-bold">今日待办</h3>
         </div>
         <div class="flex gap-2">
-          <NButton quaternary size="small" @click="addTodo">
-            <template #icon>
-              <SvgIcon icon="mdi:plus" />
-            </template>
+          <AppButton variant="ghost" size="sm" @click="addTodo">
+            <SvgIcon icon="mdi:plus" />
             添加任务
-          </NButton>
-          <NButton quaternary size="small" @click="clearCompletedTodos">
-            <template #icon>
-              <SvgIcon icon="mdi:delete-sweep" />
-            </template>
+          </AppButton>
+          <AppButton variant="ghost" size="sm" @click="clearCompletedTodos">
+            <SvgIcon icon="mdi:delete-sweep" />
             清除已完成
-          </NButton>
+          </AppButton>
         </div>
       </div>
 
@@ -47,158 +43,152 @@
           <li v-for="(todo, index) in todos" :key="todo.id" class="group">
             <div
               class="flex items-center rounded-lg p-3 transition-all duration-200"
-              :class="[
-                todo.completed ? 'bg-gray-100 dark:bg-gray-700' : 'bg-white dark:bg-gray-800',
-                'hover:shadow-md',
-              ]"
+              :class="[todo.completed ? 'bg-muted' : 'bg-background', 'hover:shadow-md']"
             >
-              <NCheckbox v-model:checked="todo.completed" @update:checked="updateTodoStatus(index)" />
+              <Checkbox v-model="todo.completed" @update:model-value="updateTodoStatus(index)" />
               <div class="ml-3 flex-1" :class="{ 'line-through text-gray-400': todo.completed }">
                 {{ todo.text }}
               </div>
               <div class="mr-2 text-xs text-gray-400">{{ todo.date }}</div>
-              <NButton
-                quaternary
-                circle
-                size="small"
+              <AppButton
+                variant="ghost"
+                size="sm"
                 class="opacity-0 transition-opacity group-hover:opacity-100"
                 @click="removeTodo(index)"
               >
-                <template #icon>
-                  <SvgIcon icon="mdi:delete" />
-                </template>
-              </NButton>
+                <SvgIcon icon="mdi:delete" />
+              </AppButton>
             </div>
           </li>
         </TransitionGroup>
 
         <div v-if="todos.length === 0" class="flex flex-col items-center justify-center py-6 text-gray-400">
-          <SvgIcon name="mdi:clipboard-text" class="mb-2 text-5xl" />
+          <SvgIcon icon="mdi:clipboard-text" class="mb-2 text-5xl" />
           <p>暂无待办事项</p>
         </div>
       </div>
 
-      <NModal
+      <AppDialog
         v-model:show="showAddTodoModal"
-        preset="dialog"
         title="添加新任务"
         positive-text="确认"
         negative-text="取消"
-        @positive-click="confirmAddTodo"
-        @negative-click="cancelAddTodo"
+        :on-confirm="confirmAddTodo"
+        @after-leave="cancelAddTodo"
       >
-        <NInput v-model:value="newTodoText" placeholder="请输入任务内容" @keyup.enter="confirmAddTodo" />
-      </NModal>
-    </NCard>
+        <AppInput v-model="newTodoText" placeholder="请输入任务内容" @keyup.enter="confirmAddTodo" />
+      </AppDialog>
+    </AppCard>
 
-    <NGrid cols="1  600:2 1000:4" :x-gap="16" :y-gap="16">
+    <div class="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 min-[1000px]:grid-cols-4">
       <!-- 统计卡片 -->
-      <NGridItem class="col-span-24 lg:col-span-6 md:col-span-12 sm:col-span-12">
-        <NCard class="h-full from-blue-50 to-blue-100 bg-gradient-to-r">
+      <div class="min-w-0">
+        <AppCard class="h-full">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-lg text-black font-bold">项目总数</div>
-              <div class="mt-2 text-3xl text-black font-bold">16</div>
+              <div class="text-lg text-foreground font-bold">项目总数</div>
+              <div class="mt-2 text-3xl text-foreground font-bold">16</div>
             </div>
             <div class="size-16 flex-center rounded-full bg-blue-500 text-white">
               <SvgIcon icon="mdi:folder" class="text-3xl" />
             </div>
           </div>
-          <div class="mt-4 text-sm text-gray-500">较昨日 +2 个项目</div>
-        </NCard>
-      </NGridItem>
+          <div class="mt-4 text-sm text-muted-foreground">较昨日 +2 个项目</div>
+        </AppCard>
+      </div>
 
-      <NGridItem class="col-span-24 lg:col-span-6 md:col-span-12 sm:col-span-12">
-        <NCard class="h-full from-green-50 to-green-100 bg-gradient-to-r">
+      <div class="min-w-0">
+        <AppCard class="h-full">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-lg text-black font-bold">活跃用户</div>
-              <div class="mt-2 text-3xl text-black font-bold">3,856</div>
+              <div class="text-lg text-foreground font-bold">活跃用户</div>
+              <div class="mt-2 text-3xl text-foreground font-bold">3,856</div>
             </div>
             <div class="size-16 flex-center rounded-full bg-green-500 text-white">
               <SvgIcon icon="mdi:account" class="text-3xl" />
             </div>
           </div>
-          <div class="mt-4 text-sm text-gray-500">较昨日 +12%</div>
-        </NCard>
-      </NGridItem>
+          <div class="mt-4 text-sm text-muted-foreground">较昨日 +12%</div>
+        </AppCard>
+      </div>
 
-      <NGridItem class="col-span-24 lg:col-span-6 md:col-span-12 sm:col-span-12">
-        <NCard class="h-full from-yellow-50 to-yellow-100 bg-gradient-to-r">
+      <div class="min-w-0">
+        <AppCard class="h-full">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-lg text-black font-bold">系统消息</div>
-              <div class="mt-2 text-3xl text-black font-bold">258</div>
+              <div class="text-lg text-foreground font-bold">系统消息</div>
+              <div class="mt-2 text-3xl text-foreground font-bold">258</div>
             </div>
             <div class="size-16 flex-center rounded-full bg-yellow-500 text-white">
               <SvgIcon icon="mdi:bell" class="text-3xl" />
             </div>
           </div>
-          <div class="mt-4 text-sm text-gray-500">较昨日 +48 条</div>
-        </NCard>
-      </NGridItem>
+          <div class="mt-4 text-sm text-muted-foreground">较昨日 +48 条</div>
+        </AppCard>
+      </div>
 
-      <NGridItem class="col-span-24 lg:col-span-6 md:col-span-12 sm:col-span-12">
-        <NCard class="h-full from-red-50 to-red-100 bg-gradient-to-r">
+      <div class="min-w-0">
+        <AppCard class="h-full">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-lg text-black font-bold">错误日志</div>
-              <div class="mt-2 text-3xl text-black font-bold">12</div>
+              <div class="text-lg text-foreground font-bold">错误日志</div>
+              <div class="mt-2 text-3xl text-foreground font-bold">12</div>
             </div>
             <div class="size-16 flex-center rounded-full bg-red-500 text-white">
               <SvgIcon icon="mdi:alert-circle" class="text-3xl" />
             </div>
           </div>
-          <div class="mt-4 text-sm text-gray-500">较昨日 -25%</div>
-        </NCard>
-      </NGridItem>
-    </NGrid>
+          <div class="mt-4 text-sm text-muted-foreground">较昨日 -25%</div>
+        </AppCard>
+      </div>
+    </div>
 
-    <NGrid responsive="screen" cols="1 s:2" :x-gap="16" :y-gap="16" class="mt-4">
+    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
       <!-- 图表区域 -->
-      <NGridItem class="col-span-24 lg:col-span-16 md:col-span-24">
-        <NCard title="访问量趋势" class="h-full">
+      <div class="min-w-0 lg:col-span-2">
+        <AppCard title="访问量趋势" class="h-full">
           <VChart class="h-80 w-full" animate :option="visitOption" autoresize />
-        </NCard>
-      </NGridItem>
+        </AppCard>
+      </div>
 
-      <NGridItem class="col-span-24 lg:col-span-8 md:col-span-24">
-        <NCard title="用户分布" class="h-full">
+      <div class="min-w-0">
+        <AppCard title="用户分布" class="h-full">
           <VChart class="h-80 w-full" :option="pieOption" autoresize />
-        </NCard>
-      </NGridItem>
-    </NGrid>
+        </AppCard>
+      </div>
+    </div>
 
-    <NCard title="技术栈" class="mt-4">
-      <NGrid cols="1 600:2  1000:4" :x-gap="16" :y-gap="16" class="mt-4">
-        <NGridItem v-for="(tech, index) in techStacks" :key="index">
-          <NCard class="h-full cursor-pointer transition-all duration-300 hover:shadow-lg" @click="openLink(tech.url)">
+    <AppCard title="技术栈" class="mt-4">
+      <div class="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 min-[1000px]:grid-cols-4 mt-4">
+        <div v-for="(tech, index) in techStacks" :key="index">
+          <AppCard
+            class="h-full cursor-pointer transition-all duration-300 hover:shadow-lg"
+            @click="openLink(tech.url)"
+          >
             <div class="flex items-center gap-3">
               <div class="text-3xl" :class="tech.color">
                 <SvgIcon icon="material-symbols:tools-wrench-outline" class="text-primary" />
               </div>
               <div>
                 <div class="text-lg font-bold">{{ tech.name }}</div>
-                <div class="mt-3 text-sm text-gray-600">{{ tech.description }}</div>
+                <div class="mt-3 text-sm text-muted-foreground">{{ tech.description }}</div>
               </div>
             </div>
-          </NCard>
-        </NGridItem>
-      </NGrid>
-    </NCard>
+          </AppCard>
+        </div>
+      </div>
+    </AppCard>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Checkbox } from '@/components/ui/checkbox'
 import { use } from 'echarts/core'
 import { SVGRenderer } from 'echarts/renderers'
 import { LineChart, PieChart } from 'echarts/charts'
 import { TitleComponent, TooltipComponent, LegendComponent, GridComponent } from 'echarts/components'
 import VChart from 'vue-echarts'
 import { ref, computed, onMounted, watch } from 'vue'
-
-// 导入Naive UI组件
-import { NCard, NButton, NGrid, NGridItem, NCheckbox, NModal, NInput } from 'naive-ui'
 
 // 导入用户认证存储
 import { useAuthStore } from '@/stores'
@@ -256,18 +246,18 @@ const techStacks = [
     color: 'text-purple-500',
   },
   {
-    name: 'Naive UI',
-    version: 'v2.42.0',
+    name: 'shadcn-vue',
+    version: 'New York',
     description: 'Vue3组件库',
-    url: 'https://www.naiveui.com/',
+    url: 'https://shadcn-vue.com/',
     icon: 'logos:vue',
     color: 'text-primary',
   },
   {
-    name: 'UnoCSS',
-    version: 'v66.3.3',
+    name: 'Tailwind CSS',
+    version: 'v4',
     description: '即时原子CSS引擎',
-    url: 'https://unocss.dev/',
+    url: 'https://tailwindcss.com/',
     icon: 'logos:vue',
     color: 'text-gray-800',
   },

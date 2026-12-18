@@ -1,8 +1,8 @@
 <template>
-  <NLayout class="h-screen">
-    <NLayoutHeader
-      bordered
-      :inverted="userConfig.invertedHeader"
+  <div class="relative min-w-0 flex-1 overflow-hidden bg-background h-screen">
+    <header
+      class="shrink-0 bg-card text-card-foreground border-b"
+      :class="{ 'inverted-surface': userConfig.invertedHeader }"
       :style="{
         height: numberToPx(userConfig.headerHeight),
       }"
@@ -17,25 +17,22 @@
           v-model:active="menuStore.topActiveName"
         />
       </AppHeader>
-    </NLayoutHeader>
+    </header>
 
-    <NLayout
-      has-sider
-      position="absolute"
+    <div
+      class="absolute inset-x-0 flex min-w-0 overflow-hidden bg-background"
       :style="{
         top: numberToPx(userConfig.headerHeight),
         bottom: 0,
       }"
     >
-      <NLayoutSider
+      <aside
+        class="app-layout-sidebar min-w-0 shrink-0 overflow-y-auto bg-sidebar text-sidebar-foreground border-r"
         v-if="showAppAside"
-        bordered
-        :inverted="userConfig.invertedAside"
-        :native-scrollbar="false"
-        :width="userConfig.asideWidth"
-        collapse-mode="width"
-        :collapsed="systemConfig.asideCollapse"
-        :collapsed-width="systemConfig.asideCollapseWidth"
+        :class="{ 'inverted-surface': userConfig.invertedAside }"
+        :style="{
+          width: numberToPx(systemConfig.asideCollapse ? systemConfig.asideCollapseWidth : userConfig.asideWidth),
+        }"
       >
         <SysMenu
           :inverted="userConfig.invertedAside"
@@ -43,49 +40,43 @@
           :data="menuStore.subMenuRoutes"
           :collapsed="systemConfig.asideCollapse"
         />
-      </NLayoutSider>
+      </aside>
 
-      <NLayout>
-        <NLayoutHeader
+      <div class="relative min-w-0 flex-1 overflow-hidden bg-background">
+        <header
+          class="shrink-0 bg-card text-card-foreground border-b"
           v-if="userConfig.showTabs"
-          bordered
           :style="{
             height: numberToPx(userConfig.tabHeight),
           }"
         >
           <AppTabs />
-        </NLayoutHeader>
+        </header>
 
-        <NLayoutContent
-          embedded
-          :native-scrollbar="false"
-          :content-style="{
-            height: '100%',
-          }"
-          position="absolute"
+        <main
+          class="absolute inset-x-0 overflow-auto bg-muted/35"
           :style="layoutContentStyle"
           :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
         >
           <AppRouterView v-if="showRouterView" />
-        </NLayoutContent>
+        </main>
 
-        <NLayoutFooter
+        <footer
+          class="absolute inset-x-0 bottom-0 shrink-0 bg-card text-card-foreground border-t"
           v-if="userConfig.showFooter"
-          bordered
-          position="absolute"
           :style="{
             height: numberToPx(userConfig.footerHeight),
           }"
         >
           <AppFooter />
-        </NLayoutFooter>
-      </NLayout>
-    </NLayout>
+        </footer>
+      </div>
+    </div>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </div>
 </template>
 
 <script setup lang="ts">

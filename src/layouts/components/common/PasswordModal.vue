@@ -1,34 +1,33 @@
 <template>
-  <NModal
+  <AppDialog
     v-model:show="show"
-    preset="dialog"
     positive-text="确定"
     negative-text="取消"
     :loading
     title="修改密码"
-    @positive-click="handleSubmit"
+    :on-confirm="handleSubmit"
   >
-    <NForm :model="formValue" :rules label-placement="left" ref="formRef" label-width="auto" class="py-8">
-      <NFormItem path="oldPassword" label="旧密码">
-        <NInput v-model:value="formValue.oldPassword" type="password" placeholder="请输入旧密码" />
-      </NFormItem>
-      <NFormItem path="newPassword" label="新密码">
-        <NInput v-model:value="formValue.newPassword" type="password" placeholder="请输入新密码" />
-      </NFormItem>
-      <NFormItem path="confirmPassword" label="确认密码">
-        <NInput v-model:value="formValue.confirmPassword" type="password" placeholder="请再次输入新密码" />
-      </NFormItem>
-    </NForm>
-  </NModal>
+    <AppForm :model="formValue" :rules ref="formRef" class="py-8">
+      <AppFormField path="oldPassword" label="旧密码">
+        <AppInput v-model="formValue.oldPassword" type="password" placeholder="请输入旧密码" />
+      </AppFormField>
+      <AppFormField path="newPassword" label="新密码">
+        <AppInput v-model="formValue.newPassword" type="password" placeholder="请输入新密码" />
+      </AppFormField>
+      <AppFormField path="confirmPassword" label="确认密码">
+        <AppInput v-model="formValue.confirmPassword" type="password" placeholder="请再次输入新密码" />
+      </AppFormField>
+    </AppForm>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
+import type { FormInst, FormRules } from '@/components/AppForm/types'
 import { authPasswordApi } from '@/api/common/auth'
 import { to } from 'await-to-js'
 import { useRouterHook } from '@/hooks/router'
 import { useLoading } from '@/hooks/loading'
 import { useAuthStore } from '@/stores'
-import type { FormInst, FormRules } from 'naive-ui'
 
 const show = defineModel<boolean>('show', {
   required: true,

@@ -1,0 +1,89 @@
+<template>
+  <template v-if="children.length && !groupsOnly">
+    <Popover v-if="horizontal || collapsed" v-model:open="popoverOpen">
+      <PopoverTrigger as-child>
+        <Button type="button" variant="ghost" :class="buttonClass" :title="item.meta.title">
+          <MenuIcon :options="item.meta" class="size-4 shrink-0" />
+          <span v-if="!collapsed" class="truncate">{{ item.meta.title }}</span
+          ><ChevronDown v-if="horizontal" class="size-3 shrink-0" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent :side="horizontal ? 'bottom' : 'right'" align="start" class="w-56 p-1">
+        <MenuBranch
+          v-for="child in children"
+          :key="child.path"
+          :item="child"
+          :active="active"
+          @select="selectFromPopover"
+        />
+      </PopoverContent>
+    </Popover>
+    <Collapsible v-else v-model:open="open">
+      <CollapsibleTrigger as-child>
+        <Button type="button" variant="ghost" :class="buttonClass">
+          <MenuIcon :options="item.meta" class="size-4 shrink-0" />
+          <span class="flex-1 truncate text-left">{{ item.meta.title }}</span
+          ><ChevronDown :class="['size-4 transition-transform', open && 'rotate-180']" />
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent class="ml-4 border-l pl-2">
+        <MenuBranch
+          v-for="child in children"
+          :key="child.path"
+          :item="child"
+          :active="active"
+          @select="emit('select', $event)"
+        />
+      </CollapsibleContent>
+    </Collapsible>
+  </template>
+  <Button
+    v-else
+    type="button"
+    variant="ghost"
+    :class="buttonClass"
+    :title="item.meta.title"
+    @click="emit('select', item)"
+  >
+    <MenuIcon :options="item.meta" class="size-4 shrink-0" /><span v-if="!collapsed" class="truncate">{{
+      item.meta.title
+    }}</span>
+  </Button>
+</template>
+
+<script setup lang="ts">
+import type { MenuRoute } from '@/router/utils'
+import MenuIcon from '@/components/MenuIcon/index.vue'
+import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { ChevronDown } from '@lucide/vue'
+const props = defineProps<{
+  item: MenuRoute
+  active?: string
+  horizontal?: boolean
+  collapsed?: boolean
+  groupsOnly?: boolean
+}>()
+const emit = defineEmits<{ select: [item: MenuRoute] }>()
+const children = computed(() => props.item.children ?? [])
+function contains(item: MenuRoute): boolean {
+  return item.path === props.active || Boolean(item.children?.some(contains))
+}
+const selected = computed(() => contains(props.item))
+const open = ref(selected.value)
+const popoverOpen = ref(false)
+function selectFromPopover(item: MenuRoute) {
+  popoverOpen.value = false
+  emit('select', item)
+}
+watch(selected, (value) => {
+  if (value) open.value = true
+})
+const buttonClass = computed(() => [
+  'gap-2 text-current hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+  props.horizontal ? 'shrink-0' : 'w-full justify-start',
+  props.collapsed && 'justify-center px-2',
+  selected.value && 'bg-sidebar-accent text-sidebar-accent-foreground font-medium',
+])
+</script>

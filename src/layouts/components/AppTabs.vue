@@ -4,7 +4,7 @@
       <div
         v-if="showBack"
         class="back-container h-full flex-center-x cursor-pointer gap-2 px-3 hover:bg-gray-100 dark:hover:bg-gray-800"
-        style="border-right: solid 1px var(--n-border-color)"
+        style="border-right: solid 1px var(--border)"
         @click="handleBack"
       >
         <IMaterialSymbolsArrowBackIosNew></IMaterialSymbolsArrowBackIosNew>
@@ -22,78 +22,90 @@
         type="transition"
         tag="div"
         name="fade"
-        class="sort-target h-full w-max flex select-none gap-4 px-4 pt-1 text-sm"
+        class="sort-target h-full w-max flex select-none gap-1 px-1 pt-1 text-sm"
       >
         <div
           v-for="(item, index) in tabsList"
           :key="item.fullPath"
-          class="tab-item px-3 py-1"
-          :class="[
-            item.fullPath === route.fullPath ? 'text-primary dark:text-white bg-primary-100 dark:bg-primary-700' : '',
-          ]"
+          class="tab-item rounded-md px-1 py-0.5"
+          :class="[item.fullPath === route.fullPath ? 'text-primary bg-primary/10 dark:bg-primary/20' : '']"
           :ref="(el) => setItemRef(el as HTMLElement, item.fullPath)"
           @click="handleJump(item.fullPath)"
-          @contextmenu.prevent="handleRightClick(item.fullPath)"
         >
-          <NDropdown
-            trigger="manual"
-            :options="renderOptions(item, index)"
-            :show="dropdownVisible[item.fullPath]"
-            :on-clickoutside="handleCloseDropdown"
-            @select="(key) => handleSelect(key, item)"
-          >
-            <div
-              class="flex items-center gap-2 rounded-lg px-3 py-1"
-              :class="[item.fullPath === route.fullPath ? '' : 'hover:bg-zinc-100 dark:hover:bg-zinc-700']"
-            >
-              <MenuIcon :options="item" class="handle cursor-move"></MenuIcon>
-              <div class="w-max-[60px] overflow-hidden whitespace-nowrap">{{ item.title }}</div>
+          <ContextMenu>
+            <ContextMenuTrigger as-child>
               <div
-                v-if="!item.fixedInTab"
-                class="i-material-symbols:close-rounded hover:i-material-symbols:cancel-rounded cursor-pointer text-lg"
-                @click.stop="tabStore.removeTabsAction(item)"
-              ></div>
-            </div>
-          </NDropdown>
+                class="flex items-center gap-2 rounded-lg px-3 py-1"
+                :class="[item.fullPath === route.fullPath ? '' : 'hover:bg-zinc-100 dark:hover:bg-zinc-700']"
+              >
+                <MenuIcon :options="item" class="handle cursor-move"></MenuIcon>
+                <div class="max-w-[60px] overflow-hidden whitespace-nowrap">{{ item.title }}</div>
+                <SvgIcon
+                  icon="material-symbols:close-rounded"
+                  v-if="!item.fixedInTab"
+                  class="cursor-pointer text-lg"
+                  @click.stop="tabStore.removeTabsAction(item)"
+                />
+              </div>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem
+                v-for="option in renderOptions(item, index)"
+                :key="option.key"
+                :disabled="option.disabled"
+                @select="handleSelect(option.key, item)"
+              >
+                <component :is="option.icon" class="size-4" />{{ option.label }}
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
         </div>
       </TransitionGroup>
     </VueDraggable>
 
-    <div class="h-full flex items-center gap-4 px-4 text-lg" style="border-left: solid 1px var(--n-border-color)">
-      <NTooltip v-if="isPc" placement="bottom">
+    <div class="h-full flex items-center gap-4 px-4 text-lg" style="border-left: solid 1px var(--border)">
+      <AppTooltip v-if="isPc" placement="bottom">
         <template #trigger>
           <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.refreshRouterView">
-            <div class="i-ooui-reload"></div>
+            <SvgIcon icon="ooui:reload" />
           </div>
         </template>
         <span>刷新</span>
-      </NTooltip>
+      </AppTooltip>
       <div
         v-else
         class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary"
         @click="appStore.refreshRouterView"
       >
-        <div class="i-ooui-reload"></div>
+        <SvgIcon icon="ooui:reload" />
       </div>
 
-      <NTooltip v-if="isPc" placement="bottom">
+      <AppTooltip v-if="isPc" placement="bottom">
         <template #trigger>
           <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="toggle">
-            <div v-if="isFullscreen" class="i-ooui-exit-fullscreen"></div>
-            <div v-else class="i-ooui-full-screen"></div>
+            <SvgIcon icon="ooui:exit-fullscreen" v-if="isFullscreen" />
+            <SvgIcon icon="ooui:full-screen" v-else />
           </div>
         </template>
         <span>内容全屏</span>
-      </NTooltip>
+      </AppTooltip>
     </div>
   </div>
 </template>
 
 <script setup lang="tsx">
+import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useTabStore, useAppStore } from '@/stores'
 import { useWindowSize, useDebounceFn, useFullscreen } from '@vueuse/core'
 import { VueDraggable } from 'vue-draggable-plus'
-import type { DropdownOption } from 'naive-ui'
+import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@/components/ui/context-menu'
+import type { VNodeChild } from 'vue'
+interface TabAction {
+  label: string
+  key: string
+  icon: () => VNodeChild
+  disabled?: boolean
+}
 import type { Directive } from 'vue'
 
 const route = useRoute()
@@ -180,57 +192,40 @@ const vDragscroll: Directive<DragScrollHTMLElement> = {
 const tabStore = useTabStore()
 const { tabsList } = storeToRefs(tabStore)
 
-function renderOptions(tab: App.Tab, index: number): DropdownOption[] {
+function renderOptions(tab: App.Tab, index: number): TabAction[] {
   return [
     {
       label: '关闭',
       key: 'closeCurrent',
-      icon: () => <div class="i-ant-design:close-outlined"> </div>,
+      icon: () => <SvgIcon icon="ant-design:close-outlined" />,
       disabled: Boolean(tab.fixedInTab),
     },
     {
       label: '关闭其它',
       key: 'closeOther',
-      icon: () => <div class="i-ant-design:column-width-outlined"> </div>,
+      icon: () => <SvgIcon icon="ant-design:column-width-outlined" />,
     },
     {
       label: '关闭左侧',
       key: 'closeLeft',
-      icon: () => <div class="i-mdi:format-horizontal-align-left"> </div>,
+      icon: () => <SvgIcon icon="mdi:format-horizontal-align-left" />,
       disabled: index === 0,
     },
     {
       label: '关闭右侧',
       key: 'closeRight',
-      icon: () => <div class="i-mdi:format-horizontal-align-right"> </div>,
+      icon: () => <SvgIcon icon="mdi:format-horizontal-align-right" />,
       disabled: index === tabsList.value.length - 1,
     },
     {
       label: '关闭所有',
       key: 'closeAll',
-      icon: () => <div class="i-ant-design:line-outlined"> </div>,
+      icon: () => <SvgIcon icon="ant-design:line-outlined" />,
     },
   ]
 }
 
-const dropdownVisible = reactive<Record<string, boolean>>({})
-
-function handleCloseDropdown() {
-  // 隐藏其他下拉菜单
-  Object.keys(dropdownVisible).forEach((key) => {
-    dropdownVisible[key] = false
-  })
-}
-
-function handleRightClick(fullPath: string) {
-  handleCloseDropdown()
-
-  // 显示当前下拉菜单
-  dropdownVisible[fullPath] = true
-}
-
 function handleSelect(key: string, tab: App.Tab) {
-  handleCloseDropdown()
   switch (key) {
     case 'closeCurrent':
       tabStore.removeTabsAction(tab)
@@ -286,27 +281,8 @@ watch(width, () => scrollIntoView())
 </script>
 <style scoped>
 .tab-item {
-  margin: 0 -16px;
-  overflow: hidden;
   cursor: pointer;
-  position: relative;
-  -webkit-mask-image:
-    url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M100 100C44.772 100 0 55.228 0 0v100h100z' fill='%23F8EAE7'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M0 100c55.228 0 100-44.772 100-100v100H0z' fill='%23F8EAE7'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><rect rx='12' width='100%' height='100%' fill='%23F8EAE7'/></svg>");
-  -webkit-mask-size:
-    12px 12px,
-    12px 12px,
-    calc(100% - 24px) calc(100% + 12px);
-  -webkit-mask-position:
-    right bottom,
-    left bottom,
-    center top;
-  -webkit-mask-repeat: no-repeat;
-}
-
-.tab-item.active {
-  background: var(--color-primary-100);
+  flex-shrink: 0;
 }
 
 /* tab 动画 */

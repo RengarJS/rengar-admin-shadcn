@@ -4,7 +4,7 @@
     <component v-else :is="iconComponent" :="$attrs" />
   </template>
   <SvgIcon v-else-if="options.localIcon" :local-icon="options.localIcon" :="$attrs" />
-  <div v-else class="i-ic:baseline-menu" :="$attrs"></div>
+  <SvgIcon icon="ic:baseline-menu" v-else :="$attrs" />
 </template>
 
 <script setup lang="ts">

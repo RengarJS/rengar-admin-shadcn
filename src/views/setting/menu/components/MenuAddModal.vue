@@ -1,40 +1,40 @@
 <template>
-  <NModal
+  <AppDialog
     v-model:show="show"
-    preset="dialog"
     :title="type === 1 ? '添加顶级菜单' : '添加子菜单'"
     positive-text="确定"
     negative-text="取消"
     :loading
     @after-leave="handleClose"
-    @positive-click="handleSubmit"
+    :on-confirm="handleSubmit"
   >
-    <NForm ref="formRef" :model="formData" :rules class="my-8" size="small" label-placement="left" label-width="auto">
-      <NFormItem v-if="type === 2" label="上级菜单">
-        <NInput :value="parent?.name" disabled />
-      </NFormItem>
+    <AppForm ref="formRef" :model="formData" :rules class="my-8">
+      <AppFormField v-if="type === 2" label="上级菜单">
+        <AppInput :model-value="parent?.name" disabled />
+      </AppFormField>
 
-      <NFormItem label="菜单名称" path="name">
-        <NInput v-model:value="formData.name" placeholder="菜单名称" />
-      </NFormItem>
+      <AppFormField label="菜单名称" path="name">
+        <AppInput v-model="formData.name" placeholder="菜单名称" />
+      </AppFormField>
 
-      <NFormItem label="排序" path="sort">
-        <NInputNumber v-model:value="formData.sort" :min="1" :precision="0" placeholder="序号" />
-      </NFormItem>
+      <AppFormField label="排序" path="sort">
+        <AppNumberInput v-model="formData.sort" :min="1" placeholder="序号" />
+      </AppFormField>
 
-      <NFormItem label="状态" path="status">
-        <NRadioGroup v-model:value="formData.status">
-          <NRadio :value="1">启用</NRadio>
-          <NRadio :value="0">禁用</NRadio>
-        </NRadioGroup>
-      </NFormItem>
-    </NForm>
-  </NModal>
+      <AppFormField label="状态" path="status">
+        <RadioGroup v-model="formData.status" class="flex flex-wrap items-center gap-4">
+          <AppRadio :value="1">启用</AppRadio>
+          <AppRadio :value="0">禁用</AppRadio>
+        </RadioGroup>
+      </AppFormField>
+    </AppForm>
+  </AppDialog>
 </template>
 
 <script setup lang="tsx">
+import type { FormInst, FormRules } from '@/components/AppForm/types'
+import { RadioGroup } from '@/components/ui/radio-group'
 import { menuAddApi } from '@/api/setting/menu'
-import { type FormRules, type FormInst } from 'naive-ui'
 import { to } from 'await-to-js'
 
 const show = defineModel<boolean>('show', {

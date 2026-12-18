@@ -1,14 +1,16 @@
 <template>
-  <NCard>
-    <NButton v-role="'btn0016'" type="primary" @click="handleAdd"> 新增用户</NButton>
-    <NDataTable class="mt-4" :columns :data="tableData" :loading remote :pagination :scroll-x="620"></NDataTable>
+  <AppCard>
+    <AppButton v-role="'btn0016'" @click="handleAdd"> 新增用户</AppButton>
+    <AppDataTable class="mt-4" :columns :data="tableData" :loading :pagination :scroll-x="620"></AppDataTable>
     <AddOrEditModal v-model:show="showModal" :record @success="getPageList" />
     <PasswordModal v-model:show="showPasswordModal" :record />
-  </NCard>
+  </AppCard>
 </template>
 
 <script setup lang="tsx">
-import { NButton, NSpace, NTag, type DataTableColumns } from 'naive-ui'
+import type { DataTableColumns } from '@/components/AppDataTable/types'
+import AppButton from '@/components/AppButton/index.vue'
+import StatusBadge from '@/components/StatusBadge/index.vue'
 import { userPageListApi, userDeleteApi } from '@/api/setting/user'
 import { to } from 'await-to-js'
 import AddOrEditModal from './components/AddOrEditModal.vue'
@@ -39,7 +41,7 @@ const columns: DataTableColumns<Api.Setting.User> = [
     key: 'status',
     width: 120,
     render(row) {
-      return <NTag type={row.status === 1 ? 'success' : 'error'}>{row.status === 1 ? '启用' : '禁用'}</NTag>
+      return <StatusBadge active={row.status === 1}>{row.status === 1 ? '启用' : '禁用'}</StatusBadge>
     },
   },
   {
@@ -49,17 +51,17 @@ const columns: DataTableColumns<Api.Setting.User> = [
     fixed: 'right',
     render(row) {
       return (
-        <NSpace>
-          <NButton v-role={'btn0017'} type="primary" onClick={() => handleEdit(row)}>
+        <div class="flex flex-wrap items-center gap-2">
+          <AppButton v-role={'btn0017'} onClick={() => handleEdit(row)}>
             编辑
-          </NButton>
-          <NButton v-role={'btn0019'} type="primary" onClick={() => handlePassword(row)}>
+          </AppButton>
+          <AppButton v-role={'btn0019'} onClick={() => handlePassword(row)}>
             修改密码
-          </NButton>
-          <NButton v-role={'btn0018'} type="error" onClick={() => handleDelete(row)}>
+          </AppButton>
+          <AppButton variant="destructive" v-role={'btn0018'} onClick={() => handleDelete(row)}>
             删除
-          </NButton>
-        </NSpace>
+          </AppButton>
+        </div>
       )
     },
   },

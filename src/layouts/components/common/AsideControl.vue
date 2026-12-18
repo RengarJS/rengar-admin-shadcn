@@ -1,5 +1,5 @@
 <template>
-  <NTooltip placement="bottom">
+  <AppTooltip placement="bottom">
     <template #trigger>
       <div class="flex-center p-1 hover:bg-primary-100 dark:hover:bg-primary-700">
         <ILineMdMenuUnfoldLeft
@@ -18,7 +18,7 @@
       </div>
     </template>
     <span>{{ appStore.systemConfig.asideCollapse ? '展开菜单' : '收起菜单' }}</span>
-  </NTooltip>
+  </AppTooltip>
 </template>
 
 <script setup lang="ts">

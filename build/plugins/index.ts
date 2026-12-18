@@ -4,7 +4,7 @@ import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
-import { setupUnocssPlugin } from './unocss.ts'
+import tailwindcss from '@tailwindcss/vite'
 import { setupRouter } from './router.ts'
 import { setupLayout } from './layout.ts'
 import { setupAutoImportPlugin } from './auto-import.ts'
@@ -20,7 +20,7 @@ export function setupVitePlugins() {
     vueJsx(),
     vueDevTools(),
     setupLayout(),
-    setupUnocssPlugin(),
+    tailwindcss(),
     ...setupAutoImportPlugin(),
     setupVersion(),
   ]

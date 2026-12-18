@@ -1,9 +1,8 @@
 export {}
 declare global {
   interface Window {
-    $loadingBar?: import('naive-ui').LoadingBarProviderInst
-    $dialog: import('naive-ui').DialogProviderInst
-    $message: import('naive-ui').MessageProviderInst
-    $notification: import('naive-ui').NotificationProviderInst
+    $loadingBar: typeof import('@/utils/feedback').loadingBar
+    $dialog: typeof import('@/utils/feedback').dialog
+    $message: typeof import('vue-sonner').toast
   }
 }

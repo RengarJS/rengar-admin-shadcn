@@ -1,33 +1,33 @@
 <template>
-  <NModal
+  <AppDialog
     v-model:show="show"
-    preset="dialog"
     :title="record ? '编辑角色' : '新增角色'"
     positive-text="确定"
     negative-text="取消"
     :loading
     @after-enter="handleOpen"
     @after-leave="handleClose"
-    @positive-click="handleSubmit"
+    :on-confirm="handleSubmit"
   >
-    <NForm ref="formRef" :model="formData" :rules class="my-8" size="small" label-placement="left" label-width="auto">
-      <NFormItem label="角色名称" path="name">
-        <NInput v-model:value="formData.name" placeholder="角色名称" />
-      </NFormItem>
+    <AppForm ref="formRef" :model="formData" :rules class="my-8">
+      <AppFormField label="角色名称" path="name">
+        <AppInput v-model="formData.name" placeholder="角色名称" />
+      </AppFormField>
 
-      <NFormItem label="状态" path="status">
-        <NRadioGroup v-model:value="formData.status">
-          <NRadio :value="1">启用</NRadio>
-          <NRadio :value="0">禁用</NRadio>
-        </NRadioGroup>
-      </NFormItem>
-    </NForm>
-  </NModal>
+      <AppFormField label="状态" path="status">
+        <RadioGroup v-model="formData.status" class="flex flex-wrap items-center gap-4">
+          <AppRadio :value="1">启用</AppRadio>
+          <AppRadio :value="0">禁用</AppRadio>
+        </RadioGroup>
+      </AppFormField>
+    </AppForm>
+  </AppDialog>
 </template>
 
 <script setup lang="tsx">
+import type { FormInst, FormRules } from '@/components/AppForm/types'
+import { RadioGroup } from '@/components/ui/radio-group'
 import { roleAddApi, roleEditApi } from '@/api/setting/role'
-import { type FormRules, type FormInst } from 'naive-ui'
 import { to } from 'await-to-js'
 
 const show = defineModel<boolean>('show', {

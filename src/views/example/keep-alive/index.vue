@@ -1,10 +1,10 @@
 <template>
-  <NCard class="h-full">
-    <NSpace align="center">
-      <NText type="primary">当前计数：{{ count }}</NText>
-      <NButton type="primary" @click="count++">增加</NButton>
-    </NSpace>
-  </NCard>
+  <AppCard class="h-full">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-primary">当前计数：{{ count }}</span>
+      <AppButton @click="count++">增加</AppButton>
+    </div>
+  </AppCard>
 </template>
 
 <script setup lang="ts">

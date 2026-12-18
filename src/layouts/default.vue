@@ -19,16 +19,16 @@ const layoutComponent = computed(() => getLayout(appStore.userConfig.layoutMode)
     transition: transform 0.25s ease;
   }
 
-  .layout-enter-active :deep(.n-layout-sider),
-  .layout-leave-active :deep(.n-layout-sider) {
+  .layout-enter-active :deep(.app-layout-sidebar),
+  .layout-leave-active :deep(.app-layout-sidebar) {
     overflow: hidden;
     transition:
       width 0.25s ease,
       max-width 0.25s ease;
   }
 
-  .layout-enter-from :deep(.n-layout-sider),
-  .layout-leave-to :deep(.n-layout-sider) {
+  .layout-enter-from :deep(.app-layout-sidebar),
+  .layout-leave-to :deep(.app-layout-sidebar) {
     width: 0 !important;
     max-width: 0 !important;
   }

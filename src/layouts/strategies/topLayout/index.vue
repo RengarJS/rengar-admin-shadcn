@@ -1,9 +1,9 @@
 <template>
-  <NLayout embedded has-sider class="h-screen">
-    <NLayout>
-      <NLayoutHeader
-        :inverted="userConfig.invertedHeader"
-        bordered
+  <div class="relative min-w-0 flex-1 overflow-hidden bg-background flex h-screen">
+    <div class="relative min-w-0 flex-1 overflow-hidden bg-background">
+      <header
+        class="shrink-0 bg-card text-card-foreground border-b"
+        :class="{ 'inverted-surface': userConfig.invertedHeader }"
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
@@ -18,45 +18,39 @@
           >
           </SysMenu>
         </AppHeader>
-      </NLayoutHeader>
-      <NLayoutHeader
+      </header>
+      <header
+        class="shrink-0 bg-card text-card-foreground border-b"
         v-if="userConfig.showTabs"
-        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
       >
         <AppTabs />
-      </NLayoutHeader>
+      </header>
 
-      <NLayoutContent
-        embedded
-        :native-scrollbar="false"
-        :content-style="{
-          height: '100%',
-        }"
-        position="absolute"
+      <main
+        class="absolute inset-x-0 overflow-auto bg-muted/35"
         :style="layoutContentStyle"
         :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </NLayoutContent>
-      <NLayoutFooter
+      </main>
+      <footer
+        class="absolute inset-x-0 bottom-0 shrink-0 bg-card text-card-foreground border-t"
         v-if="userConfig.showFooter"
-        bordered
-        position="absolute"
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
       >
         <AppFooter />
-      </NLayoutFooter>
-    </NLayout>
+      </footer>
+    </div>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobileDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </div>
 </template>
 
 <script setup lang="ts">

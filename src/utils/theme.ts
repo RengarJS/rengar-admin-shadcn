@@ -1,21 +1,33 @@
 import { generateTailwindColorByColor } from '@rengar-admin/color'
-import { useAppStore } from '@/stores'
+
+export function readSavedPrimaryColor(): string | undefined {
+  try {
+    const saved = JSON.parse(localStorage.getItem('app') || '{}')
+    return saved.themeOverrides?.common?.primaryColor || saved.userConfig?.primaryColor
+  } catch {
+    return undefined
+  }
+}
 
 export function injectTailwindCssVarToGlobal(color: string, key = 'primary') {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return
   const colors = generateTailwindColorByColor(color)
-  const appStore = useAppStore()
-
   const root = document.documentElement
-  for (const colorKey in colors) {
-    root.style.setProperty(
-      `--color-${key}${colorKey === 'DEFAULT' ? '' : `-${colorKey}`}`,
-      colors[colorKey as ThemeColorValue],
-    )
+
+  for (const shade of Object.keys(colors)) {
+    if (shade !== 'DEFAULT') {
+      root.style.setProperty(`--${key}-${shade}`, colors[shade as ThemeColorValue])
+    }
   }
-  appStore.themeOverrides.common = {
-    primaryColor: colors.DEFAULT,
-    primaryColorHover: colors['400'],
-    primaryColorPressed: colors['700'],
-    primaryColorSuppl: colors['400'],
-  }
+  root.style.setProperty(`--${key}`, color)
+  if (key !== 'primary') return
+  const channels = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255)
+  const linear = channels.map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+  const luminance = 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!
+  const foreground = luminance > 0.179 ? '#000000' : '#ffffff'
+  root.style.setProperty('--primary-foreground', foreground)
+  root.style.setProperty('--ring', color)
+  root.style.setProperty('--sidebar-primary', color)
+  root.style.setProperty('--sidebar-primary-foreground', foreground)
+  root.style.setProperty('--sidebar-ring', color)
 }
