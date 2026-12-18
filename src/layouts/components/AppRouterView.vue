@@ -1,15 +1,17 @@
 <template>
-  <RouterView v-slot="{ Component }">
-    <Transition
-      :name="appStore.userConfig.transitionName === 'none' ? undefined : appStore.userConfig.transitionName"
-      mode="out-in"
-      appear
-    >
-      <KeepAlive :include="keepAliveStore.keepAliveList">
-        <component :is="Component" />
-      </KeepAlive>
-    </Transition>
-  </RouterView>
+  <div class="route-transition-container">
+    <RouterView v-slot="{ Component }">
+      <Transition
+        :name="appStore.userConfig.transitionName === 'none' ? undefined : appStore.userConfig.transitionName"
+        mode="out-in"
+        appear
+      >
+        <KeepAlive :include="keepAliveStore.keepAliveList">
+          <component :is="Component" />
+        </KeepAlive>
+      </Transition>
+    </RouterView>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -21,6 +23,11 @@ const appStore = useAppStore()
 </script>
 
 <style scoped>
+.route-transition-container {
+  min-height: 100%;
+  overflow-x: clip;
+}
+
 /* ======================
  * 淡入淡出（仅 opacity）
  * ====================== */

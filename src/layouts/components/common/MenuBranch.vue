@@ -26,7 +26,7 @@
           ><ChevronDown :class="['size-4 transition-transform', open && 'rotate-180']" />
         </Button>
       </CollapsibleTrigger>
-      <CollapsibleContent class="ml-4 border-l pl-2">
+      <CollapsibleContent class="ml-4 mt-1 flex flex-col gap-1 border-l pl-2">
         <MenuBranch
           v-for="child in children"
           :key="child.path"
@@ -81,9 +81,9 @@ watch(selected, (value) => {
   if (value) open.value = true
 })
 const buttonClass = computed(() => [
-  'gap-2 text-current hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-  props.horizontal ? 'shrink-0' : 'w-full justify-start',
+  'gap-3 text-current hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+  props.horizontal ? 'shrink-0' : 'h-11 w-full justify-start rounded-lg px-3',
   props.collapsed && 'justify-center px-2',
-  selected.value && 'bg-sidebar-accent text-sidebar-accent-foreground font-medium',
+  selected.value && 'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary dark:bg-primary/20 dark:hover:bg-primary/20 font-medium',
 ])
 </script>

@@ -52,15 +52,9 @@ const emit = defineEmits<{
 const router = useRouter()
 
 function getClass(item: MenuRoute) {
-  if (appStore.userConfig.invertedAside) {
-    return item.path === menuStore.topActiveName
-      ? 'text-primary-foreground bg-primary'
-      : 'hover:bg-sidebar-accent text-sidebar-foreground'
-  } else {
-    return item.path === menuStore.topActiveName
-      ? 'text-primary bg-primary/10 dark:bg-primary/20'
-      : 'hover:bg-zinc-100 dark:hover:bg-zinc-800'
-  }
+  return item.path === menuStore.topActiveName
+    ? 'text-primary bg-primary/10 dark:bg-primary/20'
+    : 'hover:bg-sidebar-accent text-sidebar-foreground'
 }
 function handleClick(item: MenuRoute) {
   value.value = item.path

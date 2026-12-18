@@ -1,7 +1,7 @@
 <template>
   <nav
     :class="
-      mode === 'horizontal' ? 'flex items-center gap-1 overflow-x-auto hidden-scrollbar' : 'flex flex-col gap-1 p-2'
+      mode === 'horizontal' ? 'flex items-center gap-1 overflow-x-auto hidden-scrollbar' : 'flex flex-col gap-1.5 px-2 py-3'
     "
   >
     <MenuBranch
