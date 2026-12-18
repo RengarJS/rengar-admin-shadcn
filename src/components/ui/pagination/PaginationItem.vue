@@ -24,9 +24,10 @@ const delegatedProps = reactiveOmit(props, "class", "size", "isActive")
     v-bind="delegatedProps"
     :class="cn(
       buttonVariants({
-        variant: isActive ? 'outline' : 'ghost',
+        variant: 'ghost',
         size,
       }),
+      isActive && 'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary dark:bg-primary/20 dark:hover:bg-primary/20',
       props.class)"
   >
     <slot />

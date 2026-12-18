@@ -3,8 +3,8 @@
     <Popover v-if="horizontal || collapsed" v-model:open="popoverOpen">
       <PopoverTrigger as-child>
         <Button type="button" variant="ghost" :class="buttonClass" :title="item.meta.title">
-          <MenuIcon :options="item.meta" class="size-4 shrink-0" />
-          <span v-if="!collapsed" class="truncate">{{ item.meta.title }}</span
+          <span :class="['menu-icon', collapsed && 'menu-icon-collapsed menu-icon-enter']"><MenuIcon :options="item.meta" class="size-4" /></span>
+          <span v-if="!collapsed" class="menu-label truncate">{{ item.meta.title }}</span
           ><ChevronDown v-if="horizontal" class="size-3 shrink-0" />
         </Button>
       </PopoverTrigger>
@@ -21,8 +21,8 @@
     <Collapsible v-else v-model:open="open">
       <CollapsibleTrigger as-child>
         <Button type="button" variant="ghost" :class="buttonClass">
-          <MenuIcon :options="item.meta" class="size-4 shrink-0" />
-          <span class="flex-1 truncate text-left">{{ item.meta.title }}</span
+          <span class="menu-icon"><MenuIcon :options="item.meta" class="size-4" /></span>
+          <span class="menu-label flex-1 truncate text-left">{{ item.meta.title }}</span
           ><ChevronDown :class="['size-4 transition-transform', open && 'rotate-180']" />
         </Button>
       </CollapsibleTrigger>
@@ -45,7 +45,7 @@
     :title="item.meta.title"
     @click="emit('select', item)"
   >
-    <MenuIcon :options="item.meta" class="size-4 shrink-0" /><span v-if="!collapsed" class="truncate">{{
+    <span :class="['menu-icon', collapsed && 'menu-icon-collapsed']"><MenuIcon :options="item.meta" class="size-4" /></span><span v-if="!collapsed" class="menu-label truncate">{{
       item.meta.title
     }}</span>
   </Button>
@@ -87,3 +87,43 @@ const buttonClass = computed(() => [
   selected.value && 'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary dark:bg-primary/20 dark:hover:bg-primary/20 font-medium',
 ])
 </script>
+
+<style scoped>
+.menu-icon {
+  display: inline-flex;
+  flex: none;
+  transform: scale(1);
+}
+
+.menu-icon-collapsed {
+  transform: scale(1.25);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-icon {
+    transition: transform 0.2s ease;
+  }
+
+  .menu-icon-collapsed {
+    transition-delay: 0.2s;
+  }
+
+  .menu-icon-enter {
+    animation: menu-icon-in 0.2s ease 0.2s both;
+  }
+
+  .menu-label {
+    animation: menu-label-in 0.2s ease both;
+  }
+
+  @keyframes menu-icon-in {
+    from { transform: scale(1); }
+    to { transform: scale(1.25); }
+  }
+
+  @keyframes menu-label-in {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}
+</style>

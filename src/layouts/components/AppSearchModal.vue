@@ -14,7 +14,7 @@
           v-for="(route, index) in results"
           :key="route.path"
           class="flex items-center gap-3 rounded-md border p-2.5 hover:bg-accent"
-          :class="{ 'bg-accent': activeIndex === index }"
+          :class="{ 'bg-primary/10 text-primary hover:bg-primary/10 dark:bg-primary/20 dark:hover:bg-primary/20': activeIndex === index }"
         >
           <button
             type="button"

@@ -16,7 +16,7 @@
       v-bind="item.bind"
       :class="[
         'flex cursor-pointer items-center gap-2 rounded-md py-2 pr-2 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
-        selectedKeys.includes(item.value.id) && 'bg-accent text-accent-foreground',
+        selectedKeys.includes(item.value.id) && 'bg-primary/10 text-primary hover:bg-primary/10 dark:bg-primary/20 dark:hover:bg-primary/20',
       ]"
       :style="{ paddingLeft: (item.level - 1) * 16 + 8 + 'px' }"
       @select.prevent="select(item.value)"
