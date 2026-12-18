@@ -81,7 +81,7 @@ watch(selected, (value) => {
   if (value) open.value = true
 })
 const buttonClass = computed(() => [
-  'gap-3 text-current hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+  'cursor-pointer gap-3 text-current transition-colors hover:bg-primary/5 hover:text-primary active:bg-primary/10 dark:hover:bg-primary/10',
   props.horizontal ? 'shrink-0' : 'h-11 w-full justify-start rounded-lg px-3',
   props.collapsed && 'justify-center px-2',
   selected.value && 'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary dark:bg-primary/20 dark:hover:bg-primary/20 font-medium',

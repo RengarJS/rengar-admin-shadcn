@@ -5,7 +5,7 @@
         <div
           v-for="item in data"
           :key="item.path"
-          class="aspect-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded"
+          class="aspect-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded transition-colors"
           :class="getClass(item)"
           @click="handleClick(item)"
         >
@@ -19,7 +19,7 @@
         <AppTooltip v-for="item in data" :key="item.path" placement="right">
           <template #trigger>
             <div
-              class="aspect-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded"
+              class="aspect-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded transition-colors"
               :class="getClass(item)"
               @click="handleClick(item)"
             >
@@ -54,7 +54,7 @@ const router = useRouter()
 function getClass(item: MenuRoute) {
   return item.path === menuStore.topActiveName
     ? 'text-primary bg-primary/10 dark:bg-primary/20'
-    : 'hover:bg-sidebar-accent text-sidebar-foreground'
+    : 'text-sidebar-foreground hover:bg-primary/5 hover:text-primary active:bg-primary/10 dark:hover:bg-primary/10'
 }
 function handleClick(item: MenuRoute) {
   value.value = item.path

@@ -72,6 +72,6 @@ function handleClick(event: MouseEvent) {
     )"
     @click="handleClick"
   >
-    <slot>Next</slot>
+    <slot>下一步</slot>
   </Primitive>
 </template>
