@@ -43,7 +43,7 @@
           <li v-for="(todo, index) in todos" :key="todo.id" class="group">
             <div
               class="flex items-center rounded-lg p-3 transition-all duration-200"
-              :class="[todo.completed ? 'bg-muted' : 'bg-background', 'hover:shadow-md']"
+              :class="[todo.completed ? 'bg-muted' : 'bg-background', 'hover:shadow-sm']"
             >
               <Checkbox v-model="todo.completed" @update:model-value="updateTodoStatus(index)" />
               <div class="ml-3 flex-1" :class="{ 'line-through text-gray-400': todo.completed }">
@@ -162,7 +162,7 @@
       <div class="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 min-[1000px]:grid-cols-4 mt-4">
         <div v-for="(tech, index) in techStacks" :key="index">
           <AppCard
-            class="h-full cursor-pointer transition-all duration-300 hover:shadow-lg"
+            class="h-full cursor-pointer transition-all duration-300 hover:shadow-sm"
             @click="openLink(tech.url)"
           >
             <div class="flex items-center gap-3">
