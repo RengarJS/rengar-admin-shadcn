@@ -231,12 +231,25 @@
       transition: width 0.2s ease;
     }
   }
-  .inverted-surface {
-    background-color: var(--foreground);
-    color: var(--background);
-    --sidebar: var(--foreground);
-    --sidebar-foreground: var(--background);
-    --sidebar-accent: color-mix(in oklch, var(--foreground) 85%, var(--background));
-    --sidebar-accent-foreground: var(--background);
-  }
+}
+
+.inverted-surface {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --muted-foreground: oklch(0.708 0 0);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: var(--foreground);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.dark .inverted-surface {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --muted-foreground: oklch(0.45 0 0);
+  --sidebar-accent: oklch(0.93 0 0);
 }
