@@ -1,0 +1,45 @@
+:root {
+  --r-layout-color: var(--background);
+  --r-layout-embedded-color: var(--background);
+  --r-layout-content-color: color-mix(in oklab, var(--muted) 35%, transparent);
+  --r-layout-header-color: var(--card);
+  --r-layout-sider-color: var(--sidebar);
+  --r-layout-footer-color: var(--card);
+  --r-layout-text: var(--foreground);
+  --r-layout-border: var(--border);
+}
+
+.r-layout-header:not(.r-layout--inverted),
+.r-layout-footer:not(.r-layout--inverted) {
+  color: var(--card-foreground);
+}
+
+.r-layout-sider:not(.r-layout--inverted) {
+  color: var(--sidebar-foreground);
+}
+
+.r-layout--inverted.inverted-surface {
+  --r-layout-inverted-color: var(--background);
+  --r-layout-inverted-text: var(--foreground);
+}
+
+.inverted-surface {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --muted-foreground: oklch(0.708 0 0);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: var(--foreground);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.dark .inverted-surface {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --muted-foreground: oklch(0.45 0 0);
+  --sidebar-accent: oklch(0.93 0 0);
+}

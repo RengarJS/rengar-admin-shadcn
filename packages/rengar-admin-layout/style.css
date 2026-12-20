@@ -1,0 +1,125 @@
+/* Layout primitives consume the host application's theme variables. */
+.r-layout,
+.r-layout-sider,
+.r-layout-sider__content,
+.r-layout-header,
+.r-layout-content,
+.r-layout-content__inner,
+.r-layout-footer {
+  box-sizing: border-box;
+}
+
+.r-layout {
+  position: relative;
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--r-layout-color, transparent);
+  color: var(--r-layout-text, inherit);
+}
+
+.r-layout--embedded {
+  background: var(--r-layout-embedded-color, transparent);
+}
+
+.r-layout--sider {
+  flex-direction: row;
+}
+
+.r-layout-sider {
+  position: relative;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--r-layout-sider-color, var(--r-layout-surface-color, transparent));
+  transition: width var(--r-layout-transition-duration, 300ms)
+    var(--r-layout-transition-timing, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.r-layout-sider__content {
+  height: 100%;
+  min-width: 0;
+  overflow: auto;
+}
+
+/* Keep the divider inside the animated width, including when the width reaches zero. */
+.r-layout-sider.r-layout--bordered::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 1px;
+  background: var(--r-layout-border, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.r-layout-header,
+.r-layout-footer {
+  position: relative;
+  flex: none;
+  min-width: 0;
+}
+
+.r-layout-header {
+  background: var(--r-layout-header-color, var(--r-layout-surface-color, transparent));
+}
+
+.r-layout-footer {
+  background: var(--r-layout-footer-color, transparent);
+}
+
+.r-layout-header.r-layout--bordered {
+  border-bottom: 1px solid var(--r-layout-border, transparent);
+}
+
+.r-layout-footer.r-layout--bordered {
+  border-top: 1px solid var(--r-layout-border, transparent);
+}
+
+.r-layout-content {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--r-layout-content-color, var(--r-layout-embedded-color, transparent));
+}
+
+.r-layout.r-layout--absolute,
+.r-layout-header.r-layout--absolute,
+.r-layout-footer.r-layout--absolute,
+.r-layout-sider.r-layout--absolute,
+.r-layout-content.r-layout--absolute {
+  position: absolute;
+  inset: 0;
+}
+
+.r-layout-footer.r-layout--absolute {
+  top: auto;
+}
+
+.r-layout-sider.r-layout--absolute {
+  right: auto;
+}
+
+.r-layout--inverted {
+  background: var(--r-layout-inverted-color, transparent);
+  color: var(--r-layout-inverted-text, inherit);
+}
+
+/* Hide transient horizontal overflow only in the resizing side and its adjacent content. */
+.r-layout-sider--transitioning > .r-layout-sider__content,
+.r-layout:has(> .r-layout-sider--transitioning) > .r-layout-content,
+.r-layout:has(> .r-layout-sider--transitioning) > .r-layout > .r-layout-content {
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r-layout-sider {
+    transition: none;
+  }
+}

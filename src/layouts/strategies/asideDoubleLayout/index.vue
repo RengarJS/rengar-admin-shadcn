@@ -1,15 +1,17 @@
 <template>
-  <div class="relative min-w-0 flex-1 overflow-hidden bg-background flex h-screen">
-    <aside
-      class="app-layout-sidebar min-w-0 shrink-0 overflow-y-auto bg-sidebar text-sidebar-foreground border-r"
+  <RLayout embedded has-sider class="h-screen">
+    <RLayoutSider
       v-if="isPc"
       :class="{ 'inverted-surface': userConfig.invertedAside }"
+      :inverted="userConfig.invertedAside"
+      :width="systemConfig.doubleFirstAideWidth"
+      bordered
       :style="{
-        width: numberToPx(
-          systemConfig.asideCollapse ? systemConfig.asideCollapseWidth : systemConfig.doubleFirstAideWidth,
-        ),
         zIndex: 2,
       }"
+      :collapsed="systemConfig.asideCollapse"
+      :collapsed-width="systemConfig.asideCollapseWidth"
+      content-style="min-width: 0"
     >
       <div class="h-full w-full flex flex-col">
         <div
@@ -29,17 +31,21 @@
           />
         </div>
       </div>
-    </aside>
+    </RLayoutSider>
 
     <Transition name="fixed-submenu">
-      <aside
-        class="app-layout-sidebar min-w-0 shrink-0 overflow-y-auto bg-sidebar text-sidebar-foreground border-r"
+      <RLayoutSider
         v-if="isPc && userConfig.fixedSubMenu && showSecondAside"
         :class="{ 'inverted-surface': userConfig.invertedAside }"
+        :inverted="userConfig.invertedAside"
+        :width="userConfig.asideWidth"
+        bordered
         :style="{
-          width: numberToPx(systemConfig.asideCollapse ? systemConfig.asideCollapseWidth : userConfig.asideWidth),
           zIndex: 2,
         }"
+        :collapsed="systemConfig.asideCollapse"
+        :collapsed-width="systemConfig.asideCollapseWidth"
+        content-style="min-width: 0"
       >
         <div class="h-full w-full flex flex-col">
           <div
@@ -74,12 +80,13 @@
             />
           </div>
         </div>
-      </aside>
+      </RLayoutSider>
     </Transition>
-    <div class="relative min-w-0 flex-1 overflow-hidden bg-background">
-      <header
-        class="shrink-0 bg-card text-card-foreground border-b"
+    <RLayout>
+      <RLayoutHeader
         :class="{ 'inverted-surface': userConfig.invertedHeader }"
+        :inverted="userConfig.invertedHeader"
+        bordered
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
@@ -87,47 +94,50 @@
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </header>
-      <header
-        class="shrink-0 bg-card text-card-foreground border-b"
+      </RLayoutHeader>
+      <RLayoutHeader
         v-if="userConfig.showTabs"
+        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
       >
         <AppTabs />
-      </header>
-      <main
-        class="absolute inset-x-0 overflow-auto bg-muted/35"
-        :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+      </RLayoutHeader>
+      <RLayoutContent
+        :content-style="{
+          height: '100%',
+        }"
+        :style="{ padding: numberToPx(userConfig.gap) }"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </main>
-      <footer
-        class="absolute inset-x-0 bottom-0 shrink-0 bg-card text-card-foreground border-t"
+      </RLayoutContent>
+      <RLayoutFooter
         v-if="userConfig.showFooter"
+        bordered
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
       >
         <AppFooter />
-      </footer>
+      </RLayoutFooter>
 
       <Transition name="floating-submenu">
-        <div
+        <RLayout
           v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
           ref="target"
-          class="absolute inset-y-0 left-0 z-20 h-full overflow-hidden border-r bg-sidebar shadow-lg"
+          position="absolute"
+          class="shadow-lg"
           :style="{
-            left: 0,
-            top: 0,
+            right: 'auto',
+            zIndex: 20,
             width: numberToPx(userConfig.asideWidth),
           }"
         >
-          <header
-            class="shrink-0 bg-card text-card-foreground"
+          <RLayoutHeader
             :class="{ 'inverted-surface': userConfig.invertedAside }"
+            :inverted="userConfig.invertedAside"
             :style="{
               height: numberToPx(userConfig.headerHeight),
             }"
@@ -149,32 +159,32 @@
                 </AppTooltip>
               </div>
             </div>
-          </header>
-          <aside
-            class="app-layout-sidebar min-w-0 shrink-0 overflow-y-auto bg-sidebar text-sidebar-foreground absolute inset-x-0 w-full"
-            :style="{
-              top: numberToPx(userConfig.headerHeight),
-              bottom: 0,
-            }"
+          </RLayoutHeader>
+          <RLayoutSider
             :class="{ 'inverted-surface': userConfig.invertedAside }"
+            :inverted="userConfig.invertedAside"
+            width="100%"
+            :style="{ flex: '1 1 0%' }"
           >
             <SysSubMenu
               :data="menuStore.subMenuRoutes"
               v-model:active="menuStore.activeMenu"
               @change="handleSubmenuChange"
             />
-          </aside>
-        </div>
+          </RLayoutSider>
+        </RLayout>
       </Transition>
-    </div>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </div>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutSider, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'
@@ -197,15 +207,6 @@ const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, isMobile, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
 
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: `calc(${numberToPx(userConfig.value.headerHeight)} + ${userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px'})`,
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
-
 const showAppBreadcrumb = computed(() => {
   if (!userConfig.value.showBreadcrumb) return false
   if (isMobile.value) return false
@@ -218,7 +219,7 @@ const showAsideControl = computed(() => {
 })
 
 const showSubMenu = ref(false)
-const target = useTemplateRef<HTMLElement>('target')
+const target = useTemplateRef<ComponentPublicInstance>('target')
 
 onClickOutside(target, () => {
   showSubMenu.value = false
@@ -245,18 +246,9 @@ function handleFirstLevenChange(show: boolean) {
 
 <style scoped>
 @media (prefers-reduced-motion: no-preference) {
-  .fixed-submenu-enter-active,
-  .fixed-submenu-leave-active {
-    overflow: hidden;
-    transition:
-      width 0.25s ease,
-      max-width 0.25s ease;
-  }
-
   .fixed-submenu-enter-from,
   .fixed-submenu-leave-to {
     width: 0 !important;
-    max-width: 0 !important;
   }
 
   .floating-submenu-enter-active,

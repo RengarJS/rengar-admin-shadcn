@@ -1,0 +1,6 @@
+import './style.css'
+export { default as RLayout } from './Layout.vue'
+export { default as RLayoutSider } from './LayoutSider.vue'
+export { default as RLayoutHeader } from './LayoutHeader.vue'
+export { default as RLayoutContent } from './LayoutContent.vue'
+export { default as RLayoutFooter } from './LayoutFooter.vue'

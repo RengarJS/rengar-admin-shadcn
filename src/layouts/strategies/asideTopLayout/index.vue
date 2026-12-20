@@ -1,8 +1,9 @@
 <template>
-  <div class="relative min-w-0 flex-1 overflow-hidden bg-background h-screen">
-    <header
-      class="shrink-0 bg-card text-card-foreground border-b"
+  <RLayout class="h-screen">
+    <RLayoutHeader
+      bordered
       :class="{ 'inverted-surface': userConfig.invertedHeader }"
+      :inverted="userConfig.invertedHeader"
       :style="{
         height: numberToPx(userConfig.headerHeight),
       }"
@@ -17,22 +18,17 @@
           v-model:active="menuStore.topActiveName"
         />
       </AppHeader>
-    </header>
+    </RLayoutHeader>
 
-    <div
-      class="absolute inset-x-0 flex min-w-0 overflow-hidden bg-background"
-      :style="{
-        top: numberToPx(userConfig.headerHeight),
-        bottom: 0,
-      }"
-    >
-      <aside
-        class="app-layout-sidebar min-w-0 shrink-0 overflow-y-auto bg-sidebar text-sidebar-foreground border-r"
+    <RLayout has-sider>
+      <RLayoutSider
         v-if="showAppAside"
+        bordered
         :class="{ 'inverted-surface': userConfig.invertedAside }"
-        :style="{
-          width: numberToPx(systemConfig.asideCollapse ? systemConfig.asideCollapseWidth : userConfig.asideWidth),
-        }"
+        :inverted="userConfig.invertedAside"
+        :width="userConfig.asideWidth"
+        :collapsed="systemConfig.asideCollapse"
+        :collapsed-width="systemConfig.asideCollapseWidth"
       >
         <SysMenu
           :inverted="userConfig.invertedAside"
@@ -40,46 +36,50 @@
           :data="menuStore.subMenuRoutes"
           :collapsed="systemConfig.asideCollapse"
         />
-      </aside>
+      </RLayoutSider>
 
-      <div class="relative min-w-0 flex-1 overflow-hidden bg-background">
-        <header
-          class="shrink-0 bg-card text-card-foreground border-b"
+      <RLayout>
+        <RLayoutHeader
           v-if="userConfig.showTabs"
+          bordered
           :style="{
             height: numberToPx(userConfig.tabHeight),
           }"
         >
           <AppTabs />
-        </header>
+        </RLayoutHeader>
 
-        <main
-          class="absolute inset-x-0 overflow-auto bg-muted/35"
-          :style="layoutContentStyle"
-          :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+        <RLayoutContent
+          :content-style="{
+            height: '100%',
+          }"
+          :style="{ padding: numberToPx(userConfig.gap) }"
+          :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
         >
           <AppRouterView v-if="showRouterView" />
-        </main>
+        </RLayoutContent>
 
-        <footer
-          class="absolute inset-x-0 bottom-0 shrink-0 bg-card text-card-foreground border-t"
+        <RLayoutFooter
           v-if="userConfig.showFooter"
+          bordered
           :style="{
             height: numberToPx(userConfig.footerHeight),
           }"
         >
           <AppFooter />
-        </footer>
-      </div>
-    </div>
+        </RLayoutFooter>
+      </RLayout>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </div>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutSider, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'
@@ -94,15 +94,6 @@ import AppSearchModal from '@/layouts/components/AppSearchModal.vue'
 const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
-
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px',
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
 
 const menuStore = useMenuStore()
 

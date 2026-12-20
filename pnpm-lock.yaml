@@ -17,6 +17,9 @@ importers:
       '@rengar-admin/axios':
         specifier: workspace:^
         version: link:packages/axios
+      '@rengar-admin/layout':
+        specifier: workspace:^
+        version: link:packages/rengar-admin-layout
       '@unovis/ts':
         specifier: ^1.8.1
         version: 1.8.1
@@ -197,6 +200,11 @@ importers:
 
   packages/color: {}
 
+  packages/rengar-admin-layout:
+    dependencies:
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
 
   packages/vite-plugin-version:
     devDependencies:

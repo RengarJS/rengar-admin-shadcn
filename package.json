@@ -25,6 +25,7 @@
     "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.94.0",
     "@rengar-admin/axios": "workspace:^",
+    "@rengar-admin/layout": "workspace:^",
     "@unovis/ts": "^1.8.1",
     "@unovis/vue": "^1.8.1",
     "@vueuse/core": "^14.1.0",

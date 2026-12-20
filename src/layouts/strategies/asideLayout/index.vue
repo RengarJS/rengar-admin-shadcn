@@ -1,12 +1,13 @@
 <template>
-  <div class="relative min-w-0 flex-1 overflow-hidden bg-background flex h-screen">
-    <aside
-      class="app-layout-sidebar min-w-0 shrink-0 overflow-y-auto bg-sidebar text-sidebar-foreground border-r"
+  <RLayout embedded has-sider class="h-screen">
+    <RLayoutSider
       v-if="isPc"
       :class="{ 'inverted-surface': userConfig.invertedAside }"
-      :style="{
-        width: numberToPx(systemConfig.asideCollapse ? systemConfig.asideCollapseWidth : userConfig.asideWidth),
-      }"
+      :inverted="userConfig.invertedAside"
+      :width="userConfig.asideWidth"
+      bordered
+      :collapsed="systemConfig.asideCollapse"
+      :collapsed-width="systemConfig.asideCollapseWidth"
     >
       <div class="h-full w-full flex flex-col">
         <div
@@ -26,11 +27,12 @@
           />
         </div>
       </div>
-    </aside>
-    <div class="relative min-w-0 flex-1 overflow-hidden bg-background">
-      <header
-        class="shrink-0 bg-card text-card-foreground border-b"
+    </RLayoutSider>
+    <RLayout>
+      <RLayoutHeader
         :class="{ 'inverted-surface': userConfig.invertedHeader }"
+        :inverted="userConfig.invertedHeader"
+        bordered
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
@@ -38,41 +40,45 @@
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </header>
-      <header
-        class="shrink-0 bg-card text-card-foreground border-b"
+      </RLayoutHeader>
+      <RLayoutHeader
         v-if="userConfig.showTabs"
+        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
       >
         <AppTabs />
-      </header>
-      <main
-        class="absolute inset-x-0 overflow-auto bg-muted/35"
-        :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+      </RLayoutHeader>
+      <RLayoutContent
+        :content-style="{
+          height: '100%',
+        }"
+        :style="{ padding: numberToPx(userConfig.gap) }"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </main>
-      <footer
-        class="absolute inset-x-0 bottom-0 shrink-0 bg-card text-card-foreground border-t"
+      </RLayoutContent>
+      <RLayoutFooter
         v-if="userConfig.showFooter"
+        bordered
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
       >
         <AppFooter />
-      </footer>
-    </div>
+      </RLayoutFooter>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </div>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutSider, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'
@@ -91,15 +97,6 @@ const menuStore = useMenuStore()
 const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, isMobile, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
-
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: `calc(${numberToPx(userConfig.value.headerHeight)} + ${userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px'})`,
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
 
 const showAppBreadcrumb = computed(() => {
   if (!userConfig.value.showBreadcrumb) return false
