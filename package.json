@@ -4,7 +4,7 @@
   "private": false,
   "type": "module",
   "scripts": {
-    "preinstall": "npx only-allow pnpm",
+    "preinstall": "node -e \"if (!/^pnpm\\//.test(process.env.npm_config_user_agent || '')) { console.error('Please use pnpm to install dependencies'); process.exit(1) }\"",
     "dev": "vite",
     "dev:prod": "vite --mode production",
     "build": "vite build",
@@ -74,7 +74,6 @@
     "jiti": "^2.6.1",
     "lint-staged": "^16.2.7",
     "npm-run-all2": "^8.0.4",
-    "only-allow": "^1.2.2",
     "prettier": "3.8.0",
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.5.0",
