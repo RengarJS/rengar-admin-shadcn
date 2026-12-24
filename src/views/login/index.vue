@@ -17,21 +17,14 @@
         <AppFormField path="password">
           <AppInput v-model="formData.password" placeholder="请输入密码" clearable type="password" />
         </AppFormField>
-
-        <AppFormField path="captchaCode">
-          <div class="h-full w-full flex gap-4">
-            <AppInput class="flex-1" v-model="formData.captchaCode" placeholder="请输入验证码" clearable />
-
-            <AppLoadingOverlay :show="captchaLoading">
-              <img class="h-10 w-[120px] cursor-pointer" :src="captchaImage" @click="getChapter" />
-            </AppLoadingOverlay>
-          </div>
-        </AppFormField>
         <AppFormField>
           <AppButton :loading attr-type="submit" block>登录</AppButton>
         </AppFormField>
       </AppForm>
     </AppCard>
+
+    <SliderCaptchaModal v-model:show="captchaVisible" @success="handleCaptchaSuccess" />
+
     <TopWave />
     <BottomWave />
     <FooterInfo />
@@ -43,9 +36,9 @@ import type { FormInst, FormRules } from '@/components/AppForm/types'
 import { to } from 'await-to-js'
 import { useAuthStore } from '@/stores'
 import { useLoading } from '@/hooks/loading'
-import { generateCaptchaApi } from '@/api/common/capcha'
 import BottomWave from './components/BottomWave.vue'
 import TopWave from './components/TopWave.vue'
+import SliderCaptchaModal from './components/SliderCaptchaModal.vue'
 import ThemeControl from '@/layouts/components/common/ThemeControl.vue'
 import FooterInfo from './components/FooterInfo.vue'
 
@@ -62,8 +55,6 @@ const title = import.meta.env.VITE_APP_TITLE
 const formData = reactive({
   username: 'admin',
   password: 'admin2025',
-  captchaId: 0,
-  captchaCode: '',
 })
 const formRef = useTemplateRef<FormInst>('formRef')
 const rules: FormRules = {
@@ -77,51 +68,35 @@ const rules: FormRules = {
     trigger: ['input', 'blur'],
     message: '请输入密码',
   },
-  captchaCode: {
-    required: true,
-    trigger: ['input', 'blur'],
-    message: '请输入验证码',
-  },
 }
 
-const captchaLoading = ref(false)
-const captchaImage = ref('')
-
-async function getChapter() {
-  captchaLoading.value = true
-  formData.captchaCode = ''
-  const [err, res] = await to(generateCaptchaApi())
-  captchaLoading.value = false
-  if (err) {
-    formData.captchaCode = ''
-    return
-  }
-  captchaImage.value = res.image
-  formData.captchaId = res.captchaId
-}
-
-getChapter()
-
+const captchaVisible = ref(false)
 const authStore = useAuthStore()
-
 const { loading, startLoading, endLoading } = useLoading()
 
 const route = useRoute()
 const router = useRouter()
 const redirect = route.query.redirect ? decodeURIComponent(route.query.redirect as string) : undefined
+
 async function handleSubmit() {
-  startLoading()
+  if (loading.value) return
   const [err] = await to(formRef.value!.validate())
-  if (err) {
-    endLoading()
-    return
-  }
-  const [loginErr] = await to(authStore.authLoginAction(formData))
-  if (loginErr) {
-    getChapter()
-    endLoading()
-    return
-  }
+  if (err) return
+  captchaVisible.value = true
+}
+
+async function handleCaptchaSuccess(captchaToken: string) {
+  if (loading.value) return
+  startLoading()
+  const [loginErr] = await to(
+    authStore.authLoginAction({
+      username: formData.username,
+      password: formData.password,
+      captchaToken,
+    }),
+  )
+  endLoading()
+  if (loginErr) return
   window.$message.success('登录成功')
   router.replace(redirect || '/')
 }

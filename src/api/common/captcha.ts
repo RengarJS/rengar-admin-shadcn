@@ -6,3 +6,11 @@ export function generateCaptchaApi() {
     method: 'POST',
   })
 }
+
+export function verifyCaptchaApi(data: Api.Captcha.VerifyDTO) {
+  return baseHttp.request<Api.Captcha.VerifyVO>({
+    url: '/captcha/verify',
+    method: 'POST',
+    data,
+  })
+}

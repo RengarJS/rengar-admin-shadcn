@@ -19,9 +19,31 @@ declare global {
     }
 
     namespace Captcha {
+      interface TrailPoint {
+        x: number
+        y: number
+        t: number
+      }
+
       interface GenerateVO {
-        captchaId: number
-        image: string
+        captchaId: string
+        backgroundImage: string
+        puzzleImage: string
+        width: number
+        height: number
+        puzzleSize: number
+        y: number
+      }
+
+      interface VerifyDTO {
+        captchaId: string
+        x: number
+        duration?: number
+        trail?: TrailPoint[]
+      }
+
+      interface VerifyVO {
+        captchaToken: string
       }
     }
 
@@ -29,8 +51,7 @@ declare global {
       interface LoginDTO {
         username: string
         password: string
-        captchaId: number
-        captchaCode: string
+        captchaToken: string
       }
 
       interface LoginVO {
