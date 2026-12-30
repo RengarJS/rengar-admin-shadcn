@@ -56,8 +56,8 @@ const columns: DataTableColumns<Api.Setting.Role> = [
           <AppButton v-role={'btn0012'} onClick={() => handleEdit(row)}>
             编辑
           </AppButton>
-          <AppButton v-role={'btn0014'} onClick={() => handleConfigPermmsion(row)}>
-            权限配置
+          <AppButton v-role={'btn0014'} onClick={() => handleConfigRole(row)}>
+            角色配置
           </AppButton>
           <AppButton variant="destructive" v-role={'btn0013'} onClick={() => handleDelete(row)}>
             删除
@@ -129,7 +129,7 @@ function handleDelete(data: Api.Setting.Role) {
 }
 
 const { routerPushByName } = useRouterHook()
-function handleConfigPermmsion(row: Api.Setting.Role) {
+function handleConfigRole(row: Api.Setting.Role) {
   routerPushByName('/setting/role/config/[id]', {
     params: {
       id: row.id,

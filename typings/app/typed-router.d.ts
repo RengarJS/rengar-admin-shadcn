@@ -136,16 +136,16 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/setting/menu/': RouteRecordInfo<
-      '/setting/menu/',
-      '/setting/menu',
+    '/setting/api/list/': RouteRecordInfo<
+      '/setting/api/list/',
+      '/setting/api/list',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/setting/permission/list/': RouteRecordInfo<
-      '/setting/permission/list/',
-      '/setting/permission/list',
+    '/setting/menu/': RouteRecordInfo<
+      '/setting/menu/',
+      '/setting/menu',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -332,8 +332,8 @@ declare module 'vue-router/auto-routes' {
     }
     'src/views/setting/_parent.vue': {
       routes:
+        | '/setting/api/list/'
         | '/setting/menu/'
-        | '/setting/permission/list/'
         | '/setting/role/config/[id]'
         | '/setting/role/list/'
         | '/setting/user/'
@@ -342,25 +342,25 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/views/setting/menu/index.vue': {
+    'src/views/setting/api/_parent.vue': {
       routes:
-        | '/setting/menu/'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/views/setting/permission/_parent.vue': {
-      routes:
-        | '/setting/permission/list/'
+        | '/setting/api/list/'
       views:
         | 'default'
       pathParamNames:
         | never
     }
-    'src/views/setting/permission/list/index.vue': {
+    'src/views/setting/api/list/index.vue': {
       routes:
-        | '/setting/permission/list/'
+        | '/setting/api/list/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/setting/menu/index.vue': {
+      routes:
+        | '/setting/menu/'
       views:
         | never
       pathParamNames:

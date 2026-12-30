@@ -1,7 +1,7 @@
 <template>
   <AppDialog
     v-model:show="show"
-    :title="parent ? '添加按钮' : '编辑按钮'"
+    :title="currentButton ? '编辑按钮' : '添加按钮'"
     positive-text="确定"
     negative-text="取消"
     :loading
@@ -27,17 +27,6 @@
           <AppRadio :value="0">禁用</AppRadio>
         </RadioGroup>
       </AppFormField>
-
-      <AppFormField label="权限">
-        <AppSelect
-          v-model="formData.permissionId"
-          clearable
-          :options="permissionOptions"
-          label-field="path"
-          value-field="id"
-          filterable
-        ></AppSelect>
-      </AppFormField>
     </AppForm>
   </AppDialog>
 </template>
@@ -46,8 +35,6 @@
 import type { FormInst, FormRules } from '@/components/AppForm/types'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { menuAddApi, menuEditApi, menuDetailApi } from '@/api/setting/menu'
-import { permissionEnabledListApi } from '@/api/setting/permission'
-
 import { to } from 'await-to-js'
 
 const show = defineModel<boolean>('show', {
@@ -62,14 +49,6 @@ const { parent, currentButton } = defineProps<{
 const emit = defineEmits<{
   success: []
 }>()
-
-const permissionOptions = ref<Recordable[]>([])
-async function getPermissionOptions() {
-  const [err, res] = await to(permissionEnabledListApi())
-  if (err) return
-  permissionOptions.value = res ?? []
-}
-getPermissionOptions()
 
 const formData = ref<Recordable>({
   type: 2,
@@ -89,7 +68,7 @@ async function getDetail() {
 
 const formRef = useTemplateRef<FormInst>('formRef')
 const rules: FormRules = {
-  name: [{ required: true, message: '请输入菜单名称', trigger: ['blur', 'input'] }],
+  name: [{ required: true, message: '请输入按钮名称', trigger: ['blur', 'input'] }],
   sort: [{ required: true, message: '请输入排序', type: 'number', trigger: ['blur', 'input'] }],
   status: [{ required: true, message: '请选择状态', type: 'number', trigger: ['blur', 'change'] }],
 }
@@ -109,7 +88,7 @@ async function handleSubmit() {
   )
   loading.value = false
   if (err) return false
-  window.$message?.success(`${parent ? '新增' : '编辑'}成功`)
+  window.$message?.success(`${currentButton ? '编辑' : '新增'}成功`)
   emit('success')
   return true
 }

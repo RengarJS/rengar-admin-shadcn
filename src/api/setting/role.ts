@@ -53,3 +53,19 @@ export function roleConfigDetailApi(id: number) {
     data: { id },
   })
 }
+
+export function roleApiConfigApi(data: Api.Setting.RoleApiConfigDTO) {
+  return baseHttp.request<boolean>({
+    url: '/role/api/config',
+    method: 'post',
+    data,
+  })
+}
+
+export function roleApiConfigDetailApi(id: number) {
+  return baseHttp.request<Api.Setting.RoleApiItem[]>({
+    url: '/role/api/config/detail',
+    method: 'post',
+    data: { id },
+  })
+}

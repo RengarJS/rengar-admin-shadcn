@@ -1,9 +1,9 @@
 <script setup lang="ts">
 definePage({
-  redirect: '/setting/permission/list',
+  redirect: '/setting/api/list',
   meta: {
     group: true,
-    title: '权限管理',
+    title: '接口管理',
     order: 4,
     roles: 'menu0005',
   },

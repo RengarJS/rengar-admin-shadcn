@@ -71,9 +71,11 @@ declare global {
     }
 
     namespace Setting {
-      interface Permission {
+      interface ApiItem {
         id: number
         name: string
+        group: string
+        method: string
         path: string
         status: Common.EnableStatus
       }
@@ -109,6 +111,16 @@ declare global {
       interface RoleConfigDTO {
         id: number
         menuIds: number[]
+      }
+
+      interface RoleApiItem {
+        method: string
+        path: string
+      }
+
+      interface RoleApiConfigDTO {
+        id: number
+        apis: RoleApiItem[]
       }
 
       interface User {
