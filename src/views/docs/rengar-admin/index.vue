@@ -1,6 +1,6 @@
 <template>
   <AppCard class="h-full" content-class="flex-1 min-h-0">
-    <iframe src="https://www.rengar.site/doc" class="size-full"></iframe>
+    <iframe src="https://rengar-admin-docs.rengarjs.cn" class="size-full"></iframe>
   </AppCard>
 </template>
 

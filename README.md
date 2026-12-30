@@ -2,7 +2,7 @@
 [![Forks](https://img.shields.io/github/forks/RengarJS/rengar-admin.svg?style=social&label=Fork)](https://github.com/RengarJS/rengar-admin/network/members)
 [![License](https://img.shields.io/github/license/RengarJS/rengar-admin.svg?color=green)](https://github.com/RengarJS/rengar-admin/blob/main/LICENSE.txt)
 
-[项目文档](https://www.rengar.site/doc)
+[项目文档](https://rengar-admin-docs.rengarjs.cn)
 
 [在线预览](https://www.rengar.site)
 
