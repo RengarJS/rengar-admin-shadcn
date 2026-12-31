@@ -51,25 +51,10 @@ rengar一词来源于 lol 的英雄雷恩加尔的英文名称，以前很喜欢
 
 <img width="1836" height="1041" alt="Image" src="https://github.com/user-attachments/assets/f8c3084f-8cbb-48c8-86ba-add752a8760c" />
 
-## Docker 部署与发版
+## 静态部署与发版
 
-部署脚本、Dockerfile 和 Nginx 配置位于 `deploy/` 目录。
+使用 Node.js 22.9+、pnpm 和 SSH。在本地 `env/.env.production` 配置 `DEPLOY_SSH_HOST`、`DEPLOY_SSH_USER`、`DEPLOY_SSH_PORT`，密码登录时配置 `DEPLOY_SSH_PASSWORD`。不要提交凭据。
 
-首次使用时，在 `env/.env.production` 中填写 `DEPLOY_SSH_HOST`、`DEPLOY_SSH_USER`、`DEPLOY_SSH_PORT` 和 `DEPLOY_SSH_PASSWORD`。生产配置被 Git 忽略，也不会被打入镜像。需要本机安装 Node.js、pnpm、Docker、SSH 和 GitHub CLI（`gh`），并通过 `gh auth login` 登录有仓库发布权限的账号；服务器需安装 Docker。
+在干净的工作区运行 `pnpm run deploy`（与 `pnpm run release` 相同）。选择版本并确认更新日志后，脚本部署本站，健康检查通过后自动提交版本和日志，一次推送当前分支和版本标签，触发 GitHub Actions 创建 Release。无需手动推送。可用 `git config --local rengar.sshEnv /绝对路径/配置文件` 指定共享 SSH 配置。
 
-首次配置 GitHub CLI（macOS 使用 Homebrew）：
-
-```bash
-brew install gh
-gh auth login
-```
-
-在项目根目录运行：
-
-```bash
-pnpm run publish
-```
-
-选择补丁、次版本或主版本后，脚本会根据上一个版本标签以来的 Git 提交生成更新日志。预览时选择 `e` 可用 `vim` 编辑，选择 `y` 确认，选择 `n` 取消。确认后，脚本在本机构建前端和 `linux/amd64` 镜像，传到服务器并部署到主机 `8080` 端口；部署成功后提交版本文件、创建并推送 `vX.Y.Z` 标签，并使用确认过的日志创建 GitHub Release。发布前要求工作区干净，且标签不存在；只推送标签，不自动推送分支。部署失败时尝试恢复旧容器和本地版本；若部署成功但 Git 或 Release 发布失败，日志文件会保留在提示的临时路径，需按提示手动处理。
-
-Nginx 提供静态文件和前端路由刷新支持。前端 API 地址仍由现有 `env/.env.production` 指定，未配置 API 反向代理。
+部署默认使用 `https://rengar-admin-api.rengarjs.cn` 和根路径。服务器需安装文档仓库中的 `deploy/install-site.sh`，由共享 Nginx 提供静态文件。首页检查失败会自动回滚。

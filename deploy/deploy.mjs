@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
@@ -10,7 +10,6 @@ import { parseEnv } from 'node:util'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const packagePath = join(root, 'package.json')
-const configPath = join(root, 'env/.env.production')
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 
 function checkGitHubRemote(remote) {
@@ -59,25 +58,21 @@ async function reviewNotes(input, notesPath) {
 }
 
 async function main() {
-  let config
-  try {
-    config = parseEnv(readFileSync(configPath, 'utf8'))
-  } catch {
-    throw new Error('缺少 env/.env.production，请创建生产环境文件并配置部署信息。')
-  }
-  const host = config.DEPLOY_SSH_HOST || ''
-  const user = config.DEPLOY_SSH_USER || ''
-  const port = config.DEPLOY_SSH_PORT || '22'
-  const password = config.DEPLOY_SSH_PASSWORD || ''
+  const shared = spawnSync('git', ['config', '--get', 'rengar.sshEnv'], { cwd: root, encoding: 'utf8' })
+  const configPath = resolve(root, shared.stdout.trim() || 'env/.env.production')
+  const config = existsSync(configPath) ? parseEnv(readFileSync(configPath, 'utf8')) : {}
+  const host = process.env.DEPLOY_SSH_HOST || config.DEPLOY_SSH_HOST || ''
+  const user = process.env.DEPLOY_SSH_USER || config.DEPLOY_SSH_USER || ''
+  const port = process.env.DEPLOY_SSH_PORT || config.DEPLOY_SSH_PORT || '22'
+  const password = process.env.DEPLOY_SSH_PASSWORD ?? config.DEPLOY_SSH_PASSWORD ?? ''
   if (
+    !/^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(user) ||
     !/^[a-zA-Z0-9_.-]+$/.test(host) ||
-    !/^[a-zA-Z0-9_.-]+$/.test(user) ||
     !/^\d+$/.test(port) ||
     Number(port) < 1 ||
-    Number(port) > 65535 ||
-    !password
+    Number(port) > 65535
   )
-    throw new Error('请在 env/.env.production 中正确配置 SSH 地址、用户名、端口和密码。')
+    throw new Error('请检查 SSH 地址、用户名和端口。')
   if (git('status', '--porcelain', '--untracked-files=normal'))
     throw new Error('工作区有未提交或未跟踪的文件，请先提交或妥善保存后再发布。')
   const branch = git('branch', '--show-current')
@@ -158,36 +153,18 @@ async function main() {
     (_, prefix, _old, suffix) => `${prefix}${version}${suffix}`,
   )
   if (JSON.parse(updated).version !== version) throw new Error('无法更新 package.json 版本。')
-  const temp = mkdtempSync(join(tmpdir(), 'rengar-web-publish-'))
-  let deployed = false
   try {
-    const secret = join(temp, 'password')
-    const askpass = join(temp, 'askpass')
-    writeFileSync(secret, password, { mode: 0o600 })
-    writeFileSync(askpass, '#!/bin/sh\nexec cat "$RENGAR_PASSWORD_FILE"\n', { mode: 0o700 })
-    const env = {
-      ...process.env,
-      SSH_ASKPASS: askpass,
-      SSH_ASKPASS_REQUIRE: 'force',
-      DISPLAY: process.env.DISPLAY || ':0',
-      RENGAR_PASSWORD_FILE: secret,
-    }
     writeFileSync(packagePath, updated)
     console.log(`开始部署版本 ${version}...`)
-    execFileSync('bash', [join(root, 'deploy/deploy.sh'), `${user}@${host}`, port, version], {
+    execFileSync('bash', [join(root, 'deploy/deploy.sh'), `${user}@${host}`, port], {
       cwd: root,
-      env,
+      env: { ...process.env, DEPLOY_SSH_PASSWORD: password },
       stdio: 'inherit',
     })
-    deployed = true
   } catch (error) {
-    if (!deployed) {
-      writeFileSync(packagePath, original)
-      rmSync(notesDir, { recursive: true, force: true })
-    }
+    writeFileSync(packagePath, original)
+    rmSync(notesDir, { recursive: true, force: true })
     throw error
-  } finally {
-    rmSync(temp, { recursive: true, force: true })
   }
   try {
     if (git('rev-parse', 'HEAD') !== head) throw new Error('部署期间 HEAD 发生变化。')
