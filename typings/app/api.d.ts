@@ -48,6 +48,10 @@ declare global {
     }
 
     namespace Auth {
+      interface PublicKeyVO {
+        publicKey: string
+      }
+
       interface LoginDTO {
         username: string
         password: string
@@ -126,6 +130,13 @@ declare global {
       interface User {
         id: number
         username: string
+        status: Common.EnableStatus
+        roleIds: number[]
+      }
+
+      interface UserAddDTO {
+        username: string
+        password: string
         status: Common.EnableStatus
         roleIds: number[]
       }

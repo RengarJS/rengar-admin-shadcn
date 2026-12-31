@@ -1,3 +1,4 @@
+import { encryptPassword, withPublicKeyReset } from '@/api/common/auth'
 import { baseHttp } from '@/api/request'
 
 export function userPageListApi(data: Api.Common.PageDTO) {
@@ -8,13 +9,22 @@ export function userPageListApi(data: Api.Common.PageDTO) {
   })
 }
 
-export function userAddApi(data: Api.Setting.User) {
-  return baseHttp.request<boolean>({
-    url: '/user/add',
-    method: 'post',
-    data,
-  })
+export async function userAddApi(data: Api.Setting.UserAddDTO) {
+  const password = await encryptPassword(data.password)
+  return withPublicKeyReset(() =>
+    baseHttp.request<boolean>({
+      url: '/user/add',
+      method: 'post',
+      data: {
+        username: data.username,
+        password,
+        status: data.status,
+        roleIds: data.roleIds,
+      },
+    }),
+  )
 }
+
 export function userEditApi(data: Api.Setting.User) {
   return baseHttp.request<boolean>({
     url: '/user/edit',
@@ -39,10 +49,20 @@ export function userDeleteApi(id: number) {
   })
 }
 
-export function userPasswordApi(data: Api.Setting.PasswordDTO) {
-  return baseHttp.request<boolean>({
-    url: '/user/password',
-    method: 'post',
-    data,
-  })
+export async function userPasswordApi(data: Api.Setting.PasswordDTO) {
+  const [newPassword, confirmPassword] = await Promise.all([
+    encryptPassword(data.newPassword),
+    encryptPassword(data.confirmPassword),
+  ])
+  return withPublicKeyReset(() =>
+    baseHttp.request<boolean>({
+      url: '/user/password',
+      method: 'post',
+      data: {
+        id: data.id,
+        newPassword,
+        confirmPassword,
+      },
+    }),
+  )
 }

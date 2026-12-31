@@ -110,8 +110,16 @@ async function handleSubmit() {
   const [validErr] = await to(formRef.value!.validate())
   if (validErr) return false
   loading.value = true
+  const raw = unref(formData)
   const [err] = await to(
-    record ? userEditApi(unref(formData) as Api.Setting.User) : userAddApi(unref(formData) as Api.Setting.User),
+    record
+      ? userEditApi(raw as Api.Setting.User)
+      : userAddApi({
+          username: raw.username,
+          password: raw.password,
+          status: raw.status,
+          roleIds: raw.roleIds,
+        }),
   )
   loading.value = false
   if (err) return

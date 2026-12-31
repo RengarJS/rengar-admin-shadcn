@@ -79,7 +79,12 @@ async function handleSubmit() {
     endLoading()
     return false
   }
-  const [err1] = await to(authPasswordApi(toRaw(formValue)))
+  const [err1] = await to(
+    authPasswordApi({
+      oldPassword: formValue.oldPassword,
+      newPassword: formValue.newPassword,
+    }),
+  )
   endLoading()
   if (err1) {
     return false
